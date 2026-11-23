@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ядро боя. Без зависимостей и без UnityEngine: этот же код подключается в Unity как пакет. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <RootNamespace>Harfagri.Combat.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

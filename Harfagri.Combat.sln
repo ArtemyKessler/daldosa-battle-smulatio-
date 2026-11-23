@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{3963863C-9A73-4A24-9B02-5EC5C4858951}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Harfagri.Combat.Ai", "src\Harfagri.Combat.Ai\Harfagri.Combat.Ai.csproj", "{AC8DA4FE-F6DC-4CE2-8636-DFDE6D3DD6E9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Harfagri.Combat.Core", "src\Harfagri.Combat.Core\Harfagri.Combat.Core.csproj", "{D7AB3126-20F0-4F1A-BC63-B577AF6DDE4F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Harfagri.Combat.Sim", "src\Harfagri.Combat.Sim\Harfagri.Combat.Sim.csproj", "{A8A1AE4F-67B6-4AFA-BBB5-958C0A1EEEF7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{FDC00299-167B-4FED-88F6-B2921B2B531E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Harfagri.Combat.Tests", "tests\Harfagri.Combat.Tests\Harfagri.Combat.Tests.csproj", "{ECABE27E-EB0A-40D3-B657-A780D354EF66}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AC8DA4FE-F6DC-4CE2-8636-DFDE6D3DD6E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AC8DA4FE-F6DC-4CE2-8636-DFDE6D3DD6E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AC8DA4FE-F6DC-4CE2-8636-DFDE6D3DD6E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AC8DA4FE-F6DC-4CE2-8636-DFDE6D3DD6E9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7AB3126-20F0-4F1A-BC63-B577AF6DDE4F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7AB3126-20F0-4F1A-BC63-B577AF6DDE4F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7AB3126-20F0-4F1A-BC63-B577AF6DDE4F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7AB3126-20F0-4F1A-BC63-B577AF6DDE4F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A8A1AE4F-67B6-4AFA-BBB5-958C0A1EEEF7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8A1AE4F-67B6-4AFA-BBB5-958C0A1EEEF7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8A1AE4F-67B6-4AFA-BBB5-958C0A1EEEF7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8A1AE4F-67B6-4AFA-BBB5-958C0A1EEEF7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ECABE27E-EB0A-40D3-B657-A780D354EF66}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ECABE27E-EB0A-40D3-B657-A780D354EF66}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ECABE27E-EB0A-40D3-B657-A780D354EF66}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ECABE27E-EB0A-40D3-B657-A780D354EF66}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{AC8DA4FE-F6DC-4CE2-8636-DFDE6D3DD6E9} = {3963863C-9A73-4A24-9B02-5EC5C4858951}
+		{D7AB3126-20F0-4F1A-BC63-B577AF6DDE4F} = {3963863C-9A73-4A24-9B02-5EC5C4858951}
+		{A8A1AE4F-67B6-4AFA-BBB5-958C0A1EEEF7} = {3963863C-9A73-4A24-9B02-5EC5C4858951}
+		{ECABE27E-EB0A-40D3-B657-A780D354EF66} = {FDC00299-167B-4FED-88F6-B2921B2B531E}
+	EndGlobalSection
+EndGlobal
