@@ -1,0 +1,1359 @@
+<title>Далдос Харфагри</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: небо → палуба корабля с доской Далдоса → панель хода; одна тема, «яркий Север» из макета. */
+:root {
+  --sky-top: #6f78c4; --sky-low: #a993cf; --sea: #3b97a3; --sea-deep: #2c7682;
+  --deck: #c9773f; --deck-dark: #9c5728; --hole: #eeb27a; --hole-edge: #d8945a;
+  --card: #f7f0e3; --card-edge: #e5d8c0; --ink: #2d2747; --ink-soft: #6a6283;
+  --ally: #fbf7ee; --ally-mark: #2d68a3; --foe: #4a3a8e; --foe-mark: #e1574a;
+  --gold: #f1b13a; --danger: #d9473b; --ok: #3c8f5a;
+  --f-display: "Alegreya", Georgia, "Times New Roman", serif;
+  --f-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-low) 32%, var(--sea) 62%, var(--sea-deep) 100%) fixed;
+  background-color: var(--sea);
+  color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 32px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.card { background: var(--card); border: 1px solid var(--card-edge); border-radius: 14px; box-shadow: 0 3px 0 rgba(45,39,71,.18); }
+.topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.topbar .title { padding: 8px 18px; }
+.topbar h1 { font-size: clamp(22px, 3.4vw, 32px); font-weight: 800; }
+.topbar .meta { padding: 8px 14px; font-size: 14px; color: var(--ink-soft); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: #ece2cf; color: var(--ink); font-size: 13px; font-weight: 500; }
+.pill.storm { background: #39406e; color: #f4efe6; }
+.btn { border: 0; border-radius: 10px; padding: 9px 16px; background: var(--ink); color: var(--card); font-weight: 700; letter-spacing: .01em; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.btn:hover { filter: brightness(1.12); }
+.btn:disabled { opacity: .45; cursor: default; filter: none; }
+.btn.primary { background: var(--foe-mark); color: #fff; }
+.btn.gold { background: var(--gold); color: var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink-soft); }
+.btn.small { padding: 5px 10px; font-size: 14px; }
+
+/* ── Подготовка ── */
+.setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+.setup .card { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.setup h2 { font-size: 22px; }
+.side-head { display: flex; align-items: center; gap: 10px; }
+.swatch { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+.swatch.a { background: var(--ally); box-shadow: inset 0 0 0 5px var(--ally-mark); }
+.swatch.b { background: var(--foe); box-shadow: inset 0 0 0 5px var(--foe-mark); }
+.rows { display: grid; gap: 6px; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.row .lbl small { display: block; color: var(--ink-soft); font-size: 13px; line-height: 1.25; }
+.stepper { display: inline-flex; align-items: center; border-radius: 10px; background: #ece2cf; }
+.stepper button { width: 32px; height: 32px; border: 0; background: transparent; font-size: 18px; font-weight: 700; color: var(--ink); border-radius: 10px; }
+.stepper button:disabled { opacity: .3; cursor: default; }
+.stepper output { min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #ece2cf; padding: 3px; border-radius: 10px; }
+.seg button { border: 0; background: transparent; padding: 5px 10px; border-radius: 8px; color: var(--ink); font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.points { display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px dashed var(--card-edge); font-variant-numeric: tabular-nums; }
+.points b { font-family: var(--f-display); font-size: 22px; }
+.forecast { grid-column: 1 / -1; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.forecast .big { font-family: var(--f-display); font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.forecast .note { color: var(--ink-soft); font-size: 14px; max-width: 52ch; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ── Бой ── */
+.battle { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .battle { grid-template-columns: minmax(0, 1fr); } }
+.boardcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; container-type: inline-size; }
+.status { padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+.status .turn { font-family: var(--f-display); font-size: 20px; font-weight: 700; }
+.status .turn.foe { color: var(--foe); }
+.status .count { font-variant-numeric: tabular-nums; display: flex; gap: 14px; align-items: center; }
+.meter { width: 120px; height: 10px; border-radius: 5px; background: #e2d4bc; overflow: hidden; display: inline-block; vertical-align: middle; }
+.meter i { display: block; height: 100%; background: var(--ally-mark); }
+
+.shipwrap { --cell: clamp(24px, calc((100cqw - 40px) / 19.4), 46px); overflow-x: auto; padding: calc(var(--cell) * .5) 0 6px; }
+.ship { position: relative; width: max-content; margin: 0 auto; padding: 22px calc(var(--cell) * .55) 18px; background: var(--deck);
+  border-radius: calc(var(--cell) * 2.2) 18px 18px calc(var(--cell) * 2.2) / 50% 18px 18px 50%; box-shadow: inset 0 -6px 0 var(--deck-dark), 0 6px 0 rgba(0,0,0,.18); }
+.rail { display: flex; gap: calc(var(--cell) * .32); position: absolute; top: calc(var(--cell) * -.38); left: calc(var(--cell) * 1.4); right: calc(var(--cell) * .6); justify-content: space-between; pointer-events: none; }
+.rail i { width: calc(var(--cell) * .7); height: calc(var(--cell) * .7); border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--cell) * .2) rgba(0,0,0,.0); }
+.rail i::after { content: ""; display: block; width: 26%; height: 26%; margin: 37%; border-radius: 50%; background: #7d6f8f; }
+.rail i:nth-child(4n+1) { background: var(--foe-mark); } .rail i:nth-child(4n+2) { background: var(--gold); }
+.rail i:nth-child(4n+3) { background: var(--ally-mark); } .rail i:nth-child(4n) { background: var(--ally); }
+.prow { position: absolute; left: calc(var(--cell) * -.2); top: 50%; transform: translateY(-50%); font-family: var(--f-display); color: var(--card); font-size: 12px; writing-mode: vertical-rl; rotate: 180deg; opacity: .85; letter-spacing: .1em; }
+.stern { position: absolute; right: calc(var(--cell) * .1); top: 50%; transform: translateY(-50%); font-family: var(--f-display); color: var(--card); font-size: 12px; writing-mode: vertical-rl; opacity: .85; letter-spacing: .1em; }
+.grid { display: grid; grid-template-columns: repeat(17, var(--cell)); grid-auto-rows: var(--cell); gap: calc(var(--cell) * .12); }
+.cell { position: relative; border-radius: 22%; background: var(--hole); box-shadow: inset 0 calc(var(--cell) * -.06) 0 var(--hole-edge); display: grid; place-items: center; }
+.cell.flowR::before, .cell.flowL::before { position: absolute; bottom: 1px; font-size: calc(var(--cell) * .28); color: rgba(120,64,24,.35); line-height: 1; }
+.cell.flowR::before { content: "›"; right: 3px; } .cell.flowL::before { content: "‹"; left: 3px; }
+.cell.dest { background: #ffe39a; box-shadow: inset 0 0 0 3px var(--gold); cursor: pointer; }
+.cell.dest.shot { background: #ffd2c8; box-shadow: inset 0 0 0 3px var(--danger); }
+.cell.from { box-shadow: inset 0 0 0 2px rgba(45,39,71,.45); }
+.cell.to { box-shadow: inset 0 0 0 3px var(--gold); }
+.cell.hit::after { content: "✕"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--danger); font-weight: 800; font-size: calc(var(--cell) * .62); }
+.badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--ink); color: var(--card); font-size: 11px; font-weight: 700; display: grid; place-items: center; z-index: 3; white-space: nowrap; }
+.cell.shot .badge { background: var(--danger); }
+.piece { width: 82%; height: 82%; border-radius: 50%; display: grid; place-items: center; position: relative; font-family: var(--f-display); font-weight: 800; font-size: calc(var(--cell) * .4); line-height: 1; transition: transform .15s; }
+.piece.a { background: var(--ally); color: var(--ally-mark); box-shadow: inset 0 0 0 calc(var(--cell) * .07) var(--ally-mark), 0 2px 0 rgba(0,0,0,.25); }
+.piece.b { background: var(--foe); color: #fde8e2; box-shadow: inset 0 0 0 calc(var(--cell) * .07) var(--foe-mark), 0 2px 0 rgba(0,0,0,.25); }
+.piece.lying { height: 52%; width: 86%; border-radius: 40%; opacity: .72; font-size: calc(var(--cell) * .3); }
+.piece .pip { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 1.5px var(--ink); }
+.piece.can { cursor: pointer; animation: bob 1.1s ease-in-out infinite; }
+.piece.can::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 2px dashed var(--ink); }
+.piece.sel { transform: scale(1.12); }
+.piece.sel::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 3px solid var(--gold); }
+@keyframes bob { 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .piece.can { animation: none; } .piece { transition: none; } }
+
+.controls { padding: 12px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px 18px; align-items: center; }
+@media (max-width: 640px) { .controls { grid-template-columns: 1fr; } }
+.dice { display: flex; gap: 8px; align-items: center; }
+.die { width: 46px; height: 46px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 2px var(--ink), 0 3px 0 var(--ink); display: grid; place-items: center; font-family: var(--f-display); font-weight: 800; font-size: 22px; }
+.die.dal { color: var(--foe-mark); font-size: 15px; }
+.die.used { opacity: .35; }
+.die.empty { background: #ece2cf; box-shadow: inset 0 0 0 2px #cdbfa5; color: transparent; }
+.die.foe { box-shadow: inset 0 0 0 2px var(--foe), 0 3px 0 var(--foe); }
+.prompt { min-width: 0; }
+.prompt .main { font-weight: 700; }
+.prompt .sub { color: var(--ink-soft); font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.luck { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; grid-column: 1 / -1; padding-top: 10px; border-top: 1px dashed var(--card-edge); }
+.gems { display: inline-flex; gap: 4px; }
+.gem { width: 14px; height: 14px; transform: rotate(45deg); background: var(--gold); border-radius: 2px; }
+.gem.off { background: #dccdb1; }
+.choice { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.side .card { padding: 12px 14px; }
+.side h3 { font-size: 17px; margin-bottom: 6px; }
+.log { max-height: 340px; overflow-y: auto; font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
+.log p { margin: 0; padding: 3px 6px; border-radius: 6px; }
+.log p.a { background: #eef2f8; } .log p.b { background: #efeaf6; } .log p.sys { color: var(--ink-soft); font-style: italic; }
+.log p b { font-weight: 700; }
+.legend { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 14px; align-items: center; }
+.legend { --cell: 30px; } .legend .piece { width: 26px; height: 26px; font-size: 13px; }
+.rules { font-size: 14px; }
+.rules summary { cursor: pointer; font-family: var(--f-display); font-weight: 700; font-size: 17px; }
+.rules ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.saga-live { font-size: 14px; color: var(--ink-soft); }
+
+/* ── Итог ── */
+.over { padding: 18px 20px; display: grid; gap: 14px; }
+.over h2 { font-size: clamp(26px, 4vw, 36px); }
+.over .sum { display: flex; flex-wrap: wrap; gap: 8px 22px; font-variant-numeric: tabular-nums; }
+.saga-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.saga-table td { padding: 5px 4px; border-bottom: 1px dashed var(--card-edge); }
+.saga-table td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+.saga-table tr.off td { color: var(--ink-soft); font-weight: 400; }
+.saga-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 24px; }
+.saga-verdict .lvl { font-family: var(--f-display); font-size: 28px; font-weight: 800; }
+.saga-verdict .lvl.black { color: var(--danger); }
+.tally { font-size: 14px; color: var(--ink-soft); }
+.foot { color: #eaf4f5; font-size: 13px; text-align: center; }
+.foot code { font-size: 12px; }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>// Harfagri — порт ядра боя (Harfagri.Combat.Core) на JS для играбельного прототипа.
+// Правила: docs/rules-v0.md v0.3, модификаторы docs/modifiers-v0.md v0.2, удача docs/luck-v0.md.
+// Структура повторяет C#: Track, BattleState, DaldosRules. Игрок A = 0, B = 1.
+(function (G) {
+  'use strict';
+
+  const KIND = { Warrior: 0, Veteran: 1, Berserker: 2, Shieldbearer: 3, Archer: 4, Harald: 5 };
+
+  function defaultUnits() {
+    const u = (o) => Object.assign({ StartsDalled: false, StepBonus: 0, EasyActivation: false, Guards: false, GuardsAcross: false,
+      BlocksJumps: false, CanShoot: false, ShootsUndalled: false, ShotSpread: false, ShotMinDie: 3, Lives: 1 }, o);
+    return [
+      u({}),                                                   // Warrior
+      u({ StartsDalled: true }),                               // Veteran
+      u({ StartsDalled: true, StepBonus: 1 }),                 // Berserker
+      u({ Guards: true, Lives: 2 }),                           // Shieldbearer
+      u({ CanShoot: true, ShotMinDie: 3, ShotSpread: true }),  // Archer
+      u({ StartsDalled: true, Lives: 2 }),                     // Harald
+    ];
+  }
+
+  function defaultConfig() {
+    return {
+      RowLength: 16, PiecesPerPlayer: 0, DalOnlySternmost: false, ExtraThrowOnDoubleDal: true, AllowSum: true,
+      MustUseBothDice: true, MustUseLargerIfOnlyOne: false, CaptureOnIntermediate: false, LoseAtOnePiece: true,
+      ReadyPosition: 1, MaxThrows: 500,
+      Storm: false, StormShift: 1, StormOverboard: true, StormNoSum: true, StormShotMinDie: 4,
+      RerollOneCost: 1, RerollBothCost: 1, MaxRerollsPerThrow: 1,
+      Units: defaultUnits(),
+    };
+  }
+  const pieces = (cfg) => cfg.PiecesPerPlayer > 0 ? cfg.PiecesPerPlayer : cfg.RowLength;
+
+  // ── Track ──
+  class Track {
+    constructor(L) {
+      this.L = L; this.CellCount = 3 * L + 1; this.Length = 3 * L + 1; this.CycleStart = L;
+      this._cellOf = [this._build(0), this._build(1)];
+    }
+    rowA(x) { return x; }
+    mid(x) { return this.L + x; }
+    rowB(x) { return 2 * this.L + 1 + x; }
+    home(p, x) { return p === 0 ? this.rowA(x) : this.rowB(x); }
+    enemyRow(p, x) { return p === 0 ? this.rowB(x) : this.rowA(x); }
+    cellOf(p, t) { return this._cellOf[p][t]; }
+    next(t) { return t + 1 < this.Length ? t + 1 : this.CycleStart; }
+    advance(t, n) { for (let i = 0; i < n; i++) t = this.next(t); return t; }
+    homeIndexOfX(x) { return this.L - 1 - x; }
+    describe(cell) { const l = this.L; if (cell < l) return [0, cell]; if (cell < 2 * l + 1) return [1, cell - l]; return [2, cell - 2 * l - 1]; }
+    cellAt(row, x) {
+      if (x < 0) return -1;
+      if (row === 0) return x < this.L ? this.rowA(x) : -1;
+      if (row === 1) return x <= this.L ? this.mid(x) : -1;
+      if (row === 2) return x < this.L ? this.rowB(x) : -1;
+      return -1;
+    }
+    across(cell) { const [row, x] = this.describe(cell); if (row === 1) return [this.cellAt(0, x), this.cellAt(2, x)]; return [this.cellAt(1, x), -1]; }
+    _build(p) {
+      const l = this.L, arr = new Array(this.Length);
+      for (let t = 0; t < this.Length; t++) {
+        if (t < l) arr[t] = this.home(p, l - 1 - t);
+        else { const c = t - l; arr[t] = c <= l ? this.mid(c) : this.enemyRow(p, 2 * l - c); }
+      }
+      return arr;
+    }
+  }
+
+  // ── BattleState ──
+  const DEAD = -1;
+  class BattleState {
+    constructor(track, n) {
+      this.track = track; this.n = n; this.toMove = 0;
+      this.pos = new Int16Array(2 * n); this.dalled = new Uint8Array(2 * n); this.board = new Int16Array(track.CellCount);
+      this.kind = new Uint8Array(2 * n); this.lives = new Uint8Array(2 * n); this.alive = [0, 0]; this.luck = [0, 0];
+    }
+    static initial(cfg, first, squadA, squadB) {
+      const n = pieces(cfg), s = new BattleState(new Track(cfg.RowLength), n);
+      s.toMove = first || 0;
+      [squadA, squadB].forEach((sq, p) => {
+        sq = sq || { kinds: [], size: 0, luck: 0 };
+        let kinds = []; for (let i = 0; i < n; i++) kinds.push(i < sq.kinds.length ? sq.kinds[i] : KIND.Warrior);
+        if (cfg.ReadyPosition >= 0) {
+          const rest = [], ready = [];
+          for (const k of kinds) (cfg.Units[k].StartsDalled ? ready : rest).push(k);
+          const at = Math.min(cfg.ReadyPosition, rest.length);
+          rest.splice(at, 0, ...ready); kinds = rest;
+        }
+        s.luck[p] = sq.luck || 0;
+        const size = sq.size > 0 ? Math.min(sq.size, n) : n;
+        for (let i = 0; i < n; i++) {
+          const g = p * n + i;
+          if (i >= size) { s.pos[g] = DEAD; s.kind[g] = kinds[i]; continue; }
+          const st = cfg.Units[kinds[i]];
+          s.place(p, i, s.track.homeIndexOfX(i), st.StartsDalled, kinds[i], st.Lives);
+        }
+      });
+      return s;
+    }
+    static empty(cfg, toMove) {
+      const s = new BattleState(new Track(cfg.RowLength), pieces(cfg)); s.toMove = toMove || 0; s.pos.fill(DEAD); return s;
+    }
+    clone() { const s = new BattleState(this.track, this.n); s.copyFrom(this); return s; }
+    copyFrom(o) {
+      this.toMove = o.toMove; this.pos.set(o.pos); this.dalled.set(o.dalled); this.board.set(o.board); this.kind.set(o.kind);
+      this.lives.set(o.lives); this.alive[0] = o.alive[0]; this.alive[1] = o.alive[1]; this.luck[0] = o.luck[0]; this.luck[1] = o.luck[1];
+    }
+    gi(p, i) { return p * this.n + i; }
+    isAlive(p, i) { return this.pos[p * this.n + i] !== DEAD; }
+    position(p, i) { return this.pos[p * this.n + i]; }
+    isDalled(p, i) { return this.dalled[p * this.n + i] === 1; }
+    cellOfPiece(p, i) { return this.track.cellOf(p, this.pos[p * this.n + i]); }
+    kindOf(p, i) { return this.kind[p * this.n + i]; }
+    livesOf(p, i) { const g = p * this.n + i; return this.pos[g] === DEAD ? 0 : this.lives[g]; }
+    occupant(cell) { const v = this.board[cell]; if (v === 0) return null; const g = v - 1; return g < this.n ? [0, g] : [1, g - this.n]; }
+    place(p, i, t, dalled, kind, lives) {
+      const g = this.gi(p, i), cell = this.track.cellOf(p, t);
+      if (this.board[cell] !== 0) throw new Error('cell busy ' + cell);
+      this.pos[g] = t; this.dalled[g] = dalled ? 1 : 0; this.kind[g] = kind || 0; this.lives[g] = Math.max(1, lives || 1);
+      this.board[cell] = g + 1; this.alive[p]++;
+    }
+    tryWoundAndRetreat(p, i) {
+      const g = this.gi(p, i), L = this.track.L;
+      for (let x = L - 1; x >= 0; x--) {
+        const cell = this.track.home(p, x);
+        if (this.board[cell] !== 0) continue;
+        this.board[this.track.cellOf(p, this.pos[g])] = 0;
+        this.pos[g] = this.track.homeIndexOfX(x); this.board[cell] = g + 1; this.dalled[g] = 0; this.lives[g]--;
+        return true;
+      }
+      return false;
+    }
+    remove(p, i) {
+      const g = this.gi(p, i); if (this.pos[g] === DEAD) return;
+      this.board[this.track.cellOf(p, this.pos[g])] = 0; this.pos[g] = DEAD; this.alive[p]--;
+    }
+    moveTo(p, i, t) {
+      const g = this.gi(p, i);
+      this.board[this.track.cellOf(p, this.pos[g])] = 0;
+      const cell = this.track.cellOf(p, t);
+      if (this.board[cell] !== 0) throw new Error('cell busy ' + cell);
+      this.pos[g] = t; this.board[cell] = g + 1;
+    }
+    sternmostUndalled(p) {
+      let best = -1, bp = -1;
+      for (let i = 0; i < this.n; i++) { const g = this.gi(p, i); if (this.pos[g] === DEAD || this.dalled[g]) continue; if (this.pos[g] > bp) { bp = this.pos[g]; best = i; } }
+      return best;
+    }
+    assertConsistent() {
+      const alive = [0, 0]; let occ = 0;
+      for (let g = 0; g < this.pos.length; g++) {
+        if (this.pos[g] === DEAD) continue;
+        const p = g < this.n ? 0 : 1; alive[p]++;
+        if (this.board[this.track.cellOf(p, this.pos[g])] !== g + 1) throw new Error('piece not on its cell');
+        if (!this.dalled[g] && this.pos[g] >= this.track.L) throw new Error('undalled outside home');
+      }
+      for (let c = 0; c < this.board.length; c++) if (this.board[c] !== 0) occ++;
+      if (alive[0] !== this.alive[0] || alive[1] !== this.alive[1]) throw new Error('alive count');
+      if (occ !== alive[0] + alive[1]) throw new Error('extra pieces');
+    }
+  }
+
+  // ── Moves ──
+  // {k: 'pass'|'single'|'two'|'sum', p1, s1, t1, p2, s2, t2}; t = лунка цели выстрела или -1.
+  const Move = {
+    pass: () => ({ k: 'pass', p1: -1, s1: 0, t1: -1, p2: -1, s2: 0, t2: -1 }),
+    single: (p, d, t) => ({ k: 'single', p1: p, s1: d, t1: t, p2: -1, s2: 0, t2: -1 }),
+    two: (a, b) => ({ k: 'two', p1: a.piece, s1: a.die, t1: a.target, p2: b.piece, s2: b.die, t2: b.target }),
+    sum: (p, a, b) => ({ k: 'sum', p1: p, s1: a, t1: -1, p2: p, s2: b, t2: -1 }),
+  };
+
+  // ── DaldosRules ──
+  class DaldosRules {
+    constructor(cfg) { this.cfg = cfg; this._scratch = null; }
+    stats(s, p, i) { return this.cfg.Units[s.kindOf(p, i)]; }
+    shotMinDie(st) { return this.cfg.Storm ? Math.max(st.ShotMinDie, this.cfg.StormShotMinDie) : st.ShotMinDie; }
+
+    canMove(s, p, i, die, hasDal, hasTwo) {
+      if (!s.isAlive(p, i)) return false;
+      const st = this.stats(s, p, i);
+      if (!s.isDalled(p, i)) {
+        if (!(hasDal || (hasTwo && st.EasyActivation))) return false;
+        if (this.cfg.DalOnlySternmost && s.sternmostUndalled(p) !== i) return false;
+      }
+      const steps = die + st.StepBonus, tr = s.track;
+      let t = s.position(p, i), cell = -1;
+      for (let k = 0; k < steps; k++) {
+        t = tr.next(t); cell = tr.cellOf(p, t);
+        const o = s.occupant(cell);
+        if (o) {
+          if (o[0] === p) return false;
+          if (k < steps - 1 && this.stats(s, o[0], o[1]).BlocksJumps) return false;
+        }
+      }
+      const o2 = s.occupant(cell);
+      if (o2 && o2[0] !== p && this.isGuarded(s, cell, o2[0])) return false;
+      return true;
+    }
+    isGuarded(s, cell, owner) {
+      const tr = s.track, [row, x] = tr.describe(cell);
+      if (this._hasGuard(s, tr.cellAt(row, x - 1), owner, false) || this._hasGuard(s, tr.cellAt(row, x + 1), owner, false)) return true;
+      const [a, b] = tr.across(cell);
+      return this._hasGuard(s, a, owner, true) || this._hasGuard(s, b, owner, true);
+    }
+    _hasGuard(s, cell, owner, across) {
+      if (cell < 0) return false;
+      const o = s.occupant(cell); if (!o || o[0] !== owner) return false;
+      const st = this.stats(s, o[0], o[1]);
+      return across ? st.GuardsAcross : st.Guards;
+    }
+    shotTargets(s, p, i, die) {
+      const out = [];
+      if (!s.isAlive(p, i)) return out;
+      const st = this.stats(s, p, i);
+      if (!st.CanShoot || die < this.shotMinDie(st)) return out;
+      if (!s.isDalled(p, i) && !st.ShootsUndalled) return out;
+      const tr = s.track, [row, x] = tr.describe(s.cellOfPiece(p, i)), dxMax = st.ShotSpread ? 1 : 0;
+      for (let r = row - 1; r <= row + 1; r += 2) {
+        if (r < 0 || r > 2) continue;
+        for (let dx = -dxMax; dx <= dxMax; dx++) {
+          const cell = tr.cellAt(r, x + dx);
+          if (this._shootable(s, cell, p)) out.push(cell);
+        }
+      }
+      return out;
+    }
+    _shootable(s, cell, shooter) {
+      if (cell < 0) return false; const o = s.occupant(cell);
+      if (!o || o[0] === shooter) return false;
+      return !this.isGuarded(s, cell, o[0]);
+    }
+    collectParts(s, p, die) {
+      const parts = [];
+      for (let i = 0; i < s.n; i++) {
+        if (this.canMove(s, p, i, die, die === 1, die === 2)) parts.push({ piece: i, die, target: -1 });
+        for (const t of this.shotTargets(s, p, i, die)) parts.push({ piece: i, die, target: t });
+      }
+      return parts;
+    }
+    generateMoves(s, d1, d2) {
+      const list = [], p = s.toMove, n = s.n, cfg = this.cfg;
+      if (!this._scratch || this._scratch.n !== n || this._scratch.track.L !== s.track.L) this._scratch = s.clone();
+      this._addTwo(s, p, d1, d2, list);
+      if (d1 !== d2) this._addTwo(s, p, d2, d1, list);
+      if (cfg.AllowSum && !(cfg.Storm && cfg.StormNoSum)) {
+        const hasDal = d1 === 1 || d2 === 1, hasTwo = d1 === 2 || d2 === 2;
+        for (let i = 0; i < n; i++) {
+          if (this.canMove(s, p, i, d1 + d2, hasDal, hasTwo)) {
+            list.push(Move.sum(i, d1, d2));
+            if (cfg.CaptureOnIntermediate && d1 !== d2) list.push(Move.sum(i, d2, d1));
+          }
+        }
+      }
+      const bothUsable = list.length > 0;
+      if (bothUsable && cfg.MustUseBothDice) return list;
+      const start = list.length;
+      for (const part of this.collectParts(s, p, d1)) list.push(Move.single(part.piece, part.die, part.target));
+      if (d2 !== d1) for (const part of this.collectParts(s, p, d2)) list.push(Move.single(part.piece, part.die, part.target));
+      if (!bothUsable && cfg.MustUseLargerIfOnlyOne && d1 !== d2 && list.length > start) {
+        const larger = Math.max(d1, d2);
+        if (list.some((m, k) => k >= start && m.s1 === larger)) {
+          for (let k = list.length - 1; k >= 0; k--) if (list[k].k === 'single' && list[k].s1 !== larger) list.splice(k, 1);
+        }
+      }
+      if (list.length === 0) list.push(Move.pass());
+      return list;
+    }
+    _addTwo(s, p, first, second, list) {
+      const sc = this._scratch;
+      const firsts = this.collectParts(s, p, first);
+      for (const a of firsts) {
+        sc.copyFrom(s);
+        this._applyPart(sc, p, a, 0, null);
+        for (const b of this.collectParts(sc, p, second)) {
+          if (b.piece === a.piece) continue;
+          list.push(Move.two(a, b));
+        }
+      }
+    }
+    // events (необязательно): массив, куда пишутся события для журнала и саги.
+    apply(s, m, events) {
+      const p = s.toMove, out = { captures: 0, wounds: 0, activations: 0, shots: 0 };
+      const acc = (o) => { out.captures += o.captures; out.wounds += o.wounds; out.activations += o.activations; out.shots += o.shots; };
+      if (m.k === 'single') acc(this._applyPart(s, p, { piece: m.p1, die: m.s1, target: m.t1 }, 0, events));
+      else if (m.k === 'two') {
+        acc(this._applyPart(s, p, { piece: m.p1, die: m.s1, target: m.t1 }, 0, events));
+        acc(this._applyPart(s, p, { piece: m.p2, die: m.s2, target: m.t2 }, 0, events));
+      } else if (m.k === 'sum') {
+        const mid = this.cfg.CaptureOnIntermediate ? m.s1 : 0;
+        acc(this._applyPart(s, p, { piece: m.p1, die: m.s1 + m.s2, target: -1 }, mid, events));
+      }
+      return out;
+    }
+    _applyPart(s, p, part, intermediateDie, events) {
+      const out = { captures: 0, wounds: 0, activations: 0, shots: 0 }, enemy = 1 - p;
+      if (part.target >= 0) {
+        const o = s.occupant(part.target);
+        if (!o || o[0] !== enemy) throw new Error('bad shot');
+        this._hit(s, enemy, o[1], out, events, { by: part.piece, how: 'shot' });
+        out.shots++;
+        return out;
+      }
+      const tr = s.track, i = part.piece, bonus = this.stats(s, p, i).StepBonus;
+      const from = s.cellOfPiece(p, i);
+      if (!s.isDalled(p, i)) { s.dalled[s.gi(p, i)] = 1; out.activations++; if (events) events.push({ t: 'activate', p, i }); }
+      const t = s.position(p, i), steps = part.die + bonus;
+      if (intermediateDie > 0 && intermediateDie < part.die) {
+        const mid = tr.advance(t, intermediateDie + bonus), mc = tr.cellOf(p, mid), o = s.occupant(mc);
+        if (o && o[0] === enemy && !this.isGuarded(s, mc, enemy)) this._hit(s, enemy, o[1], out, events, { by: i, how: 'move' });
+      }
+      const dest = tr.advance(t, steps), dc = tr.cellOf(p, dest), o = s.occupant(dc);
+      if (o) {
+        if (o[0] === p) throw new Error('own cell');
+        this._hit(s, enemy, o[1], out, events, { by: i, how: 'move' });
+      }
+      s.moveTo(p, i, dest);
+      if (events) events.push({ t: 'move', p, i, from, to: dc, steps });
+      return out;
+    }
+    _hit(s, vo, v, out, events, src) {
+      const cell = s.cellOfPiece(vo, v);
+      if (s.livesOf(vo, v) > 1 && s.tryWoundAndRetreat(vo, v)) {
+        out.wounds++;
+        if (events) events.push({ t: 'wound', p: 1 - vo, by: src.by, how: src.how, victim: v, vo, cell });
+        return;
+      }
+      s.remove(vo, v); out.captures++;
+      if (events) events.push({ t: 'kill', p: 1 - vo, by: src.by, how: src.how, victim: v, vo, cell });
+    }
+    // Шторм: после дубля 2+2/3+3/4+4 активные фишки среднего ряда сдвигаются к корме; у кормы смывает.
+    applyEnvironment(s, d1, d2, events) {
+      const cfg = this.cfg; let lost = 0, shifted = 0;
+      if (!cfg.Storm || d1 !== d2 || d1 === 1) return { shifted, lost };
+      const tr = s.track, k = Math.max(1, cfg.StormShift);
+      for (let x = 0; x <= tr.L; x++) {
+        const cell = tr.mid(x), o = s.occupant(cell);
+        if (!o || !s.isDalled(o[0], o[1])) continue;
+        const to = x - k;
+        if (to < 0) {
+          if (!cfg.StormOverboard) continue;
+          const wounded = s.livesOf(o[0], o[1]) > 1 && s.tryWoundAndRetreat(o[0], o[1]);
+          if (!wounded) s.remove(o[0], o[1]);
+          lost++;
+          if (events) events.push({ t: wounded ? 'wave-wound' : 'wave-kill', vo: o[0], victim: o[1], cell });
+          continue;
+        }
+        let dest = x;
+        for (let y = x - 1; y >= to; y--) { if (s.occupant(tr.mid(y))) break; dest = y; }
+        if (dest === x) continue;
+        s.moveTo(o[0], o[1], tr.L + dest);
+        shifted++;
+        if (events) events.push({ t: 'wave-shift', vo: o[0], victim: o[1], from: cell, to: tr.mid(dest) });
+      }
+      return { shifted, lost };
+    }
+    winner(s) {
+      const th = this.cfg.LoseAtOnePiece ? 1 : 0, a = s.alive[0], b = s.alive[1];
+      const aL = a <= th, bL = b <= th;
+      if (aL && bL) { if (a === b) return null; return a < b ? 1 : 0; }
+      if (aL) return 1; if (bL) return 0; return null;
+    }
+    grantsExtraThrow(d1, d2) { return this.cfg.ExtraThrowOnDoubleDal && d1 === 1 && d2 === 1; }
+  }
+
+  // ── PCG32 (как в C#, на BigInt: нужен только для бросков, скорость не важна) ──
+  const M64 = (1n << 64n) - 1n;
+  class Pcg32 {
+    constructor(seed, stream) {
+      seed = BigInt.asUintN(64, BigInt(seed)); stream = stream === undefined ? 0xda3e39cb94b95bdbn : BigInt.asUintN(64, BigInt(stream));
+      this.state = 0n; this.inc = ((stream << 1n) | 1n) & M64;
+      this.nextUInt(); this.state = (this.state + seed) & M64; this.nextUInt();
+    }
+    nextUInt() {
+      const old = this.state;
+      this.state = (old * 6364136223846793005n + this.inc) & M64;
+      const xs = Number((((old >> 18n) ^ old) >> 27n) & 0xffffffffn) >>> 0;
+      const rot = Number(old >> 59n);
+      return ((xs >>> rot) | (xs << ((-rot) & 31))) >>> 0;
+    }
+    nextInt(bound) {
+      if (bound <= 1) return 0;
+      const b = bound >>> 0, threshold = ((0x100000000 - b) % b) >>> 0;
+      for (;;) { const r = this.nextUInt(); if (r >= threshold) return r % b; }
+    }
+  }
+  // Быстрый генератор для ботов и массовых прогонов (mulberry32).
+  function fastRng(seed) {
+    let a = seed >>> 0;
+    const next = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0); };
+    return { nextUInt: next, nextInt: (b) => b <= 1 ? 0 : next() % b };
+  }
+  const FairDice = (rng) => ({ rollDie: () => 1 + rng.nextInt(4), roll() { return [this.rollDie(), this.rollDie()]; } });
+
+  // Разбор отряда: "harald,berserker*2,archer,size:12,luck:2" (как Squad.Parse).
+  function parseSquad(spec) {
+    const kinds = []; let size = 0, luck = 0;
+    for (let part of (spec || '').split(',').map((x) => x.trim()).filter(Boolean)) {
+      if (part === 'warriors') continue;
+      if (part.startsWith('size:')) { size = +part.slice(5); continue; }
+      if (part.startsWith('luck:')) { luck = +part.slice(5); continue; }
+      let count = 1; const star = part.indexOf('*');
+      if (star >= 0) { count = +part.slice(star + 1); part = part.slice(0, star); }
+      const name = Object.keys(KIND).find((k) => k.toLowerCase() === part.toLowerCase());
+      if (name === undefined) throw new Error('unknown kind ' + part);
+      for (let k = 0; k < count; k++) kinds.push(KIND[name]);
+    }
+    return { kinds, size, luck };
+  }
+
+  G.Daldos = { KIND, defaultConfig, defaultUnits, pieces, Track, BattleState, DaldosRules, Move, Pcg32, fastRng, FairDice, parseSquad, DEAD };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>// Harfagri — порт ИИ (Harfagri.Combat.Ai): карта угроз, оценка позиции, боты Heuristic/Greedy/Noisy, советник перебросов, таблица шансов.
+(function (G) {
+  'use strict';
+  const D = G.Daldos;
+
+  // ── ThreatMap ──
+  const SingleMask = new Uint16Array(9), SumMask = new Uint16Array(9); let DalMask = 0;
+  for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
+    const bit = 1 << ((a - 1) * 4 + (b - 1));
+    SingleMask[a] |= bit; SingleMask[b] |= bit; SumMask[a + b] |= bit; if (a === 1 || b === 1) DalMask |= bit;
+  }
+  function shotMask(minDie) { let m = 0; for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) if (a >= minDie || b >= minDie) m |= 1 << ((a - 1) * 4 + (b - 1)); return m; }
+  const POP = new Uint8Array(1 << 16); for (let i = 1; i < POP.length; i++) POP[i] = POP[i >> 1] + (i & 1);
+
+  function buildThreats(s, attacker, map, rules) {
+    map.fill(0);
+    const tr = s.track;
+    for (let i = 0; i < s.n; i++) {
+      if (!s.isAlive(attacker, i)) continue;
+      const st = rules.stats(s, attacker, i), dalled = s.isDalled(attacker, i), bonus = st.StepBonus;
+      let t = s.position(attacker, i);
+      const maxSteps = (dalled ? 8 : 5) + bonus;
+      for (let d = 1; d <= maxSteps; d++) {
+        t = tr.next(t);
+        const cell = tr.cellOf(attacker, t), o = s.occupant(cell);
+        let blocked = false;
+        if (o) { if (o[0] === attacker) break; blocked = rules.stats(s, o[0], o[1]).BlocksJumps; }
+        const v = d - bonus;
+        if (v < 1) { if (blocked) break; continue; }
+        let m;
+        if (dalled) m = (v <= 4 ? SingleMask[v] : 0) | (v <= 8 ? SumMask[v] : 0);
+        else m = v === 1 ? DalMask : (v <= 8 ? SumMask[v] & DalMask : 0);
+        map[cell] |= m;
+        if (blocked) break;
+      }
+      if (st.CanShoot && (dalled || st.ShootsUndalled)) {
+        const shot = shotMask(rules.shotMinDie(st));
+        const [row, x] = tr.describe(s.cellOfPiece(attacker, i)), spread = st.ShotSpread ? 1 : 0;
+        for (let r = row - 1; r <= row + 1; r += 2) for (let dx = -spread; dx <= spread; dx++) {
+          const c = r < 0 || r > 2 ? -1 : tr.cellAt(r, x + dx);
+          if (c >= 0) map[c] |= shot;
+        }
+      }
+    }
+  }
+
+  const DefaultWeights = { Material: 5, Active: 3, Danger: 7, Attack: 1.5 };
+
+  class Evaluator {
+    constructor(w) { this.w = Object.assign({}, DefaultWeights, w || {}); this.mine = null; this.theirs = null; }
+    evaluate(s, me, rules) {
+      const them = 1 - me, w = this.w;
+      if (s.alive[them] === 0) return 10000;
+      if (s.alive[me] === 0) return -10000;
+      if (!this.mine || this.mine.length !== s.track.CellCount) { this.mine = new Uint16Array(s.track.CellCount); this.theirs = new Uint16Array(s.track.CellCount); }
+      buildThreats(s, me, this.mine, rules); buildThreats(s, them, this.theirs, rules);
+      let myL = 0, thL = 0, myA = 0, thA = 0, danger = 0, attack = 0;
+      for (let i = 0; i < s.n; i++) {
+        if (s.isAlive(me, i)) {
+          myL += s.livesOf(me, i); if (s.isDalled(me, i)) myA++;
+          const c = s.cellOfPiece(me, i); if (!rules.isGuarded(s, c, me)) danger += POP[this.theirs[c]];
+        }
+        if (s.isAlive(them, i)) {
+          thL += s.livesOf(them, i); if (s.isDalled(them, i)) thA++;
+          const c = s.cellOfPiece(them, i); if (!rules.isGuarded(s, c, them)) attack += POP[this.mine[c]];
+        }
+      }
+      return w.Material * (myL - thL) + w.Active * (myA - thA) - w.Danger * danger / 16 + w.Attack * attack / 16;
+    }
+  }
+
+  // ── RerollAdvisor ── 'none' | 'first' | 'second' | 'both'
+  class RerollAdvisor {
+    constructor(evalr, threshold) { this.eval = evalr; this.threshold = threshold === undefined ? 4 : threshold; this.work = null; }
+    bestValue(s, d1, d2, me, rules) {
+      const moves = rules.generateMoves(s, d1, d2); let best = -Infinity;
+      for (const m of moves) {
+        if (!this.work) this.work = s.clone(); this.work.copyFrom(s);
+        rules.apply(this.work, m); rules.applyEnvironment(this.work, d1, d2);
+        const v = rules.winner(this.work) === me ? 1000 : this.eval.evaluate(this.work, me, rules);
+        if (v > best) best = v;
+      }
+      return best;
+    }
+    choose(s, d1, d2, rules) {
+      if (this.threshold >= 99) return 'none';
+      const me = s.toMove, luck = s.luck[me], cfg = rules.cfg, val = new Float64Array(16), I = (a, b) => (a - 1) * 4 + (b - 1);
+      for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) val[I(a, b)] = this.bestValue(s, a, b, me, rules);
+      const now = val[I(d1, d2)]; let both = 0, first = 0, second = 0;
+      for (let f = 1; f <= 4; f++) { first += val[I(f, d2)]; second += val[I(d1, f)]; for (let g = 1; g <= 4; g++) both += val[I(f, g)]; }
+      const gB = (both / 16 - now) / cfg.RerollBothCost, gF = (first / 4 - now) / cfg.RerollOneCost, gS = (second / 4 - now) / cfg.RerollOneCost;
+      const th = this.threshold / Math.sqrt(Math.max(1, luck));
+      let choice = 'none', best = th;
+      if (luck >= cfg.RerollOneCost && gF > best) { best = gF; choice = 'first'; }
+      if (luck >= cfg.RerollOneCost && gS > best) { best = gS; choice = 'second'; }
+      if (luck >= cfg.RerollBothCost && gB > best) choice = 'both';
+      return { choice, gain: { first: gF, second: gS, both: gB }, threshold: th };
+    }
+  }
+
+  class HeuristicAgent {
+    constructor(rng, weights, rerollThreshold) { this.rng = rng; this.eval = new Evaluator(weights); this.reroll = new RerollAdvisor(this.eval, rerollThreshold); this.work = null; this.name = 'Heuristic'; }
+    chooseReroll(s, d1, d2, rules) { return this.reroll.choose(s, d1, d2, rules).choice; }
+    chooseMove(s, d1, d2, moves, rules) {
+      const me = s.toMove; let best = -1, ties = 0, bestScore = -Infinity;
+      for (let k = 0; k < moves.length; k++) {
+        if (!this.work) this.work = s.clone(); this.work.copyFrom(s);
+        rules.apply(this.work, moves[k]); rules.applyEnvironment(this.work, d1, d2);
+        const sc = this.eval.evaluate(this.work, me, rules);
+        if (sc > bestScore + 1e-9) { bestScore = sc; best = k; ties = 1; }
+        else if (sc > bestScore - 1e-9 && this.rng.nextInt(++ties) === 0) best = k;
+      }
+      return best;
+    }
+  }
+
+  class GreedyAgent {
+    constructor(rng) { this.rng = rng; this.work = null; this.name = 'Greedy'; }
+    chooseReroll(s, d1, d2, rules) { const m = rules.generateMoves(s, d1, d2); return m.length === 1 && m[0].k === 'pass' ? 'both' : 'none'; }
+    chooseMove(s, d1, d2, moves, rules) {
+      const me = s.toMove; let best = -1, bestScore = -Infinity, ties = 0;
+      for (let k = 0; k < moves.length; k++) {
+        if (!this.work) this.work = s.clone(); this.work.copyFrom(s);
+        const o = rules.apply(this.work, moves[k]);
+        let lead = 0;
+        for (let i = 0; i < this.work.n; i++) if (this.work.isAlive(me, i) && this.work.isDalled(me, i) && this.work.position(me, i) > lead) lead = this.work.position(me, i);
+        const sc = (o.captures + o.wounds) * 1000 + o.activations * 100 + lead;
+        if (sc > bestScore) { bestScore = sc; best = k; ties = 1; }
+        else if (sc === bestScore && this.rng.nextInt(++ties) === 0) best = k;
+      }
+      return best;
+    }
+  }
+
+  class RandomAgent {
+    constructor(rng) { this.rng = rng; this.name = 'Random'; }
+    chooseReroll() { return 'none'; }
+    chooseMove(s, d1, d2, moves) { return this.rng.nextInt(moves.length); }
+  }
+
+  class NoisyAgent {
+    constructor(inner, rng, noise) { this.inner = inner; this.rng = rng; this.noise = noise; this.name = inner.name + '~' + noise; }
+    chooseReroll(s, d1, d2, rules) { return this.inner.chooseReroll(s, d1, d2, rules); }
+    chooseMove(s, d1, d2, moves, rules) {
+      if (this.rng.nextInt(100) < this.noise) return this.rng.nextInt(moves.length);
+      return this.inner.chooseMove(s, d1, d2, moves, rules);
+    }
+  }
+
+  // ── WinTable: шанс по числу фишек (свои, чужие). Таблицы вшиты в tables.js. ──
+  class WinTable {
+    constructor(max) { this.max = max; this.wins = []; this.games = []; for (let a = 0; a <= max; a++) { this.wins.push(new Array(max + 1).fill(0)); this.games.push(new Array(max + 1).fill(0)); } }
+    add(mine, theirs, won) { this.games[mine][theirs]++; if (won) this.wins[mine][theirs]++; }
+    estimate(mine, theirs) {
+      const max = this.max;
+      if (mine > max || theirs > max) return 0.5;
+      if (this.games[mine][theirs] >= 30) return (this.wins[mine][theirs] + 0.5) / (this.games[mine][theirs] + 1);
+      const d = mine - theirs; let w = 0, g = 0;
+      for (let a = 0; a <= max; a++) { const b = a - d; if (b < 0 || b > max) continue; w += this.wins[a][b]; g += this.games[a][b]; }
+      if (g >= 30) return (w + 0.5) / (g + 1);
+      return d > 0 ? 0.9 : d < 0 ? 0.1 : 0.5;
+    }
+    toPercent() { const t = []; for (let a = 0; a <= this.max; a++) { const r = []; for (let b = 0; b <= this.max; b++) r.push(Math.round(this.estimate(a, b) * 1000) / 10); t.push(r); } return t; }
+  }
+  // Таблица из процентов (вшитые данные).
+  function tableFromPercent(arr) { return { max: arr.length - 1, estimate(a, b) { if (a > this.max || b > this.max) return 0.5; return arr[a][b] / 100; } }; }
+
+  G.DaldosAi = { buildThreats, Evaluator, RerollAdvisor, HeuristicAgent, GreedyAgent, RandomAgent, NoisyAgent, WinTable, tableFromPercent, DefaultWeights };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>// Сгенерировано tools/build-tables.js: [свои][чужие] → шанс победы, %. 20 000 партий heuristic против себя.
+globalThis.DaldosTables = {"8":[[50,31.9,20,10.7,4.7,1.6,0.5,0,10],[68.1,50,0,0,0,0,0,0,0],[80,100,50,25.2,14.4,7.8,4.1,2,1],[89.3,100,74.8,50,33.4,20.4,12.1,6.1,2.6],[95.3,100,85.6,66.6,50,35.8,24.5,14,6.9],[98.4,100,92.2,79.6,64.2,50,38.5,24.9,13.9],[99.5,100,95.9,87.9,75.5,61.5,50,37.7,23.9],[100,100,98,93.9,86,75.1,62.3,50,34.1],[90,100,99,97.4,93.1,86.1,76.1,65.9,50]],"16":[[50,37,28.5,20.3,13.7,9.3,6.4,4.3,2.5,1.2,0.6,0.2,0.1,0,0.1,0.3,10],[63,50,0,0,0,0,0,0,0,0,0,0,0.1,0.1,0.1,0.1,0.3],[71.5,100,50,25.6,15.6,9.3,5.1,2.8,1.6,1.1,0.7,0.3,0.2,0.2,0.2,0.1,0.2],[79.7,100,74.4,50,33.9,24.2,16,10.3,6.1,4,2.7,1.7,0.7,0.4,0.3,0.1,0.1],[86.3,100,84.4,66.1,50,39.2,28.4,19.8,13.5,9.2,6.6,4.9,2.7,1.5,0.8,0.1,0.1],[90.7,100,90.7,75.8,60.8,50,39.2,28.7,20.9,14.5,10.9,8.4,6,3.5,2.2,1.2,0.2],[93.6,100,94.9,84,71.6,60.8,50,40.5,30.8,22.1,15.9,11.6,8.7,5.9,4.3,2.5,1.4],[95.7,100,97.2,89.7,80.2,71.3,59.5,50,40.5,31.2,23.7,17.3,12.9,9.6,7,3.9,1.7],[97.5,100,98.4,93.9,86.5,79.1,69.2,59.5,50,40,31.4,23.7,16.9,12.5,9.4,6.5,2.8],[98.8,100,98.9,96,90.8,85.5,77.9,68.8,60,50,40.7,31.9,24.2,16.9,12.1,8.1,4.1],[99.4,100,99.3,97.3,93.4,89.1,84.1,76.3,68.6,59.3,50,40.5,32.1,23.8,17.9,11.6,6.4],[99.8,100,99.7,98.3,95.1,91.6,88.4,82.7,76.3,68.1,59.5,50,40.9,31.2,23.7,16.3,9.4],[99.9,99.9,99.8,99.3,97.3,94,91.3,87.1,83.1,75.8,67.9,59.1,50,40,32.9,23.2,13.4],[100,99.9,99.8,99.6,98.5,96.5,94.1,90.4,87.5,83.1,76.2,68.8,60,50,41.5,32.3,20.6],[99.9,99.9,99.8,99.7,99.2,97.8,95.7,93,90.6,87.9,82.1,76.3,67.1,58.5,50,40.4,28.5],[99.7,99.9,99.9,99.9,99.9,98.8,97.5,96.1,93.5,91.9,88.4,83.7,76.8,67.7,59.6,50,34.7],[90,99.7,99.8,99.9,99.9,99.8,98.6,98.3,97.2,95.9,93.6,90.6,86.6,79.4,71.5,65.3,50]]};
+</script>
+<script>// Harfagri — экран боя: подготовка отрядов, ход человека, ход ИИ, удача, сдача, сага после боя.
+(function () {
+  'use strict';
+  const D = window.Daldos, AI = window.DaldosAi, K = D.KIND;
+  const app = document.getElementById('app');
+
+  const NAMES = ['Воин', 'Ветеран', 'Берсерк', 'Щитоносец', 'Лучник', 'Харальд'];
+  const GLYPH = ['', 'В', 'Б', 'Щ', 'Л', 'Х'];
+  const pieceName = (side, kind) => (side === 1 && kind === K.Harald) ? 'Конунг' : NAMES[kind];
+  const glyph = (side, kind) => (side === 1 && kind === K.Harald) ? 'К' : GLYPH[kind];
+  const face = (v) => v === 1 ? 'дал' : String(v);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pct = (x) => Math.round(x * 100) + '%';
+
+  // Очки отряда (docs/luck-v0.md): воин 10, ветеран +8.5, берсерк +12.5, щитоносец +14, лучник +4.5, Харальд +13, удача +14.5.
+  const BONUS = { harald: 13, veteran: 8.5, berserker: 12.5, shieldbearer: 14, archer: 4.5 };
+  const LUCK_PTS = 14.5;
+  const AI_LEVELS = [
+    { noise: 0, label: 'Сильный', note: 'бот heuristic без ошибок' },
+    { noise: 5, label: 'Опытный', note: '5 % случайных ходов' },
+    { noise: 10, label: 'Средний', note: '10 % случайных ходов' },
+    { noise: 20, label: 'Слабый', note: '20 % случайных ходов' },
+  ];
+  const PRESETS = {
+    equal: { label: 'Равный бой', mode: 'full', a: { harald: 1, veteran: 0, berserker: 2, shieldbearer: 1, archer: 1, luck: 2, size: 16 }, b: { harald: 1, veteran: 0, berserker: 2, shieldbearer: 1, archer: 1, luck: 2, size: 16 } },
+    strong: { label: 'Враг сильнее', mode: 'full', a: { harald: 1, veteran: 0, berserker: 2, shieldbearer: 1, archer: 1, luck: 2, size: 16 }, b: { harald: 1, veteran: 2, berserker: 2, shieldbearer: 1, archer: 1, luck: 3, size: 16 } },
+    weak: { label: 'Враг слабее', mode: 'full', a: { harald: 1, veteran: 0, berserker: 2, shieldbearer: 1, archer: 1, luck: 2, size: 16 }, b: { harald: 0, veteran: 0, berserker: 0, shieldbearer: 0, archer: 0, luck: 0, size: 12 } },
+    skirm: { label: 'Стычка на 8', mode: 'skirm', a: { harald: 1, veteran: 0, berserker: 1, shieldbearer: 0, archer: 0, luck: 1, size: 8 }, b: { harald: 1, veteran: 0, berserker: 1, shieldbearer: 0, archer: 0, luck: 1, size: 8 } },
+  };
+  const UNIT_ROWS = [
+    ['harald', 'Харальд', 'начинает активным, две жизни: раненым уходит домой'],
+    ['veteran', 'Ветераны', 'начинают активными'],
+    ['berserker', 'Берсерки', 'начинают активными, каждый ход +1 лунка'],
+    ['shieldbearer', 'Щитоносцы', 'соседей по ряду нельзя взять, держит один удар'],
+    ['archer', 'Лучники', 'вместо хода стреляют кубом 3–4 напротив и по диагонали'],
+  ];
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* нет хранилища */ } },
+  };
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  let setup = store.get('harfagri-setup', null) || { mode: 'full', storm: false, ai: 0, a: clone(PRESETS.equal.a), b: clone(PRESETS.equal.b) };
+  let G = null; // текущий бой
+
+  const fullN = (mode) => mode === 'skirm' ? 8 : 16;
+  const specials = (sd) => sd.harald + sd.veteran + sd.berserker + sd.shieldbearer + sd.archer;
+  function squadOf(sd) {
+    const kinds = [];
+    for (let i = 0; i < sd.harald; i++) kinds.push(K.Harald);
+    for (let i = 0; i < sd.veteran; i++) kinds.push(K.Veteran);
+    for (let i = 0; i < sd.berserker; i++) kinds.push(K.Berserker);
+    for (let i = 0; i < sd.shieldbearer; i++) kinds.push(K.Shieldbearer);
+    for (let i = 0; i < sd.archer; i++) kinds.push(K.Archer);
+    return { kinds, size: sd.size, luck: sd.luck };
+  }
+  function points(sd) {
+    let p = sd.size * 10 + sd.luck * LUCK_PTS;
+    for (const k of Object.keys(BONUS)) p += sd[k] * BONUS[k];
+    return p;
+  }
+  // Шанс по очкам: воин = 28 Эло в полном бою (модель Брэдли — Терри из luck-v0.md); в стычке фишка весит вдвое больше.
+  function forecast(st) {
+    const perPt = 2.8 * 16 / fullN(st.mode);
+    const diff = (points(st.a) - points(st.b)) * perPt;
+    return 1 / (1 + Math.pow(10, -diff / 400));
+  }
+  function clampSide(sd, mode) {
+    const n = fullN(mode);
+    sd.size = Math.max(mode === 'skirm' ? 4 : 8, Math.min(n, sd.size));
+    sd.harald = Math.min(1, sd.harald);
+    sd.luck = Math.max(0, Math.min(3, sd.luck));
+    for (const k of ['harald', 'veteran', 'berserker', 'shieldbearer', 'archer']) { sd[k] = Math.max(0, sd[k]); }
+    while (specials(sd) > sd.size) { for (const k of ['archer', 'shieldbearer', 'veteran', 'berserker', 'harald']) if (sd[k] > 0 && specials(sd) > sd.size) sd[k]--; }
+  }
+
+  // ───────────────── Подготовка ─────────────────
+  function renderSetup() {
+    clampSide(setup.a, setup.mode); clampSide(setup.b, setup.mode);
+    store.set('harfagri-setup', setup);
+    const p = forecast(setup);
+    const tally = store.get('harfagri-tally', {});
+    const sideCard = (key, title, sw) => {
+      const sd = setup[key], n = fullN(setup.mode);
+      const step = (field, val, min, max) => `<span class="stepper"><button data-act="step" data-side="${key}" data-field="${field}" data-d="-1" ${val <= min ? 'disabled' : ''} aria-label="меньше">−</button><output>${val}</output><button data-act="step" data-side="${key}" data-field="${field}" data-d="1" ${val >= max ? 'disabled' : ''} aria-label="больше">+</button></span>`;
+      const room = sd.size - specials(sd);
+      return `<section class="card">
+        <div class="side-head"><span class="swatch ${sw}"></span><h2>${title}</h2></div>
+        <div class="rows">
+          <div class="row"><div class="lbl">Фишек в строю<small>из ${n} лунок ряда, остальные — обычные воины</small></div>${step('size', sd.size, setup.mode === 'skirm' ? 4 : 8, n)}</div>
+          ${UNIT_ROWS.map(([f, name, note]) => `<div class="row"><div class="lbl">${key === 'b' && f === 'harald' ? 'Конунг' : name}<small>${note}</small></div>${step(f, sd[f], 0, f === 'harald' ? 1 : sd[f] + room)}</div>`).join('')}
+          <div class="row"><div class="lbl">Удача<small>единица = переброс одного или обоих кубов</small></div>${step('luck', sd.luck, 0, 3)}</div>
+        </div>
+        <div class="points"><span>Очки отряда</span><b>${points(sd).toFixed(1).replace('.0', '')}</b></div>
+      </section>`;
+    };
+    const lvl = AI_LEVELS.find((l) => l.noise === setup.ai) || AI_LEVELS[0];
+    const t = tally[lvl.noise];
+    app.innerHTML = `
+      <header class="topbar">
+        <div class="card title"><h1>Бой на Далдосе</h1></div>
+        <div class="card meta">Прототип для плейтеста · правила v0.3, воины v0.2, удача 0–3</div>
+      </header>
+      <div class="setup">
+        ${sideCard('a', 'Твой отряд', 'a')}
+        ${sideCard('b', 'Враг', 'b')}
+        <section class="card">
+          <h2>Условия</h2>
+          <div class="rows">
+            <div class="row"><div class="lbl">Формат</div><div class="seg">
+              <button data-act="mode" data-v="full" aria-pressed="${setup.mode === 'full'}">Полный бой</button>
+              <button data-act="mode" data-v="skirm" aria-pressed="${setup.mode === 'skirm'}">Стычка</button></div></div>
+            <div class="row"><div class="lbl">Погода<small>шторм: без суммы, волна на дублях, стрелы только с 4</small></div><div class="seg">
+              <button data-act="storm" data-v="0" aria-pressed="${!setup.storm}">Штиль</button>
+              <button data-act="storm" data-v="1" aria-pressed="${setup.storm}">Шторм</button></div></div>
+            <div class="row"><div class="lbl">Враг играет<small>${lvl.note}</small></div><div class="seg">
+              ${AI_LEVELS.map((l) => `<button data-act="ai" data-v="${l.noise}" aria-pressed="${setup.ai === l.noise}">${l.label}</button>`).join('')}</div></div>
+          </div>
+          <div class="rows"><div class="lbl">Готовые расклады</div>
+            <div class="presets">${Object.entries(PRESETS).map(([k, v]) => `<button class="btn ghost small" data-act="preset" data-v="${k}">${v.label}</button>`).join('')}</div></div>
+        </section>
+        <section class="card forecast">
+          <div><div class="big">${pct(p)}</div><div>шанс победы по очкам отрядов</div></div>
+          <p class="note">Оценка по формуле очков из симуляции (бот против бота равной силы). Живой игрок может играть сильнее или слабее бота: ради этого прототип и нужен.${t ? ` Твой счёт против «${lvl.label}»: ${t.w} побед из ${t.w + t.l}.` : ''}</p>
+          <button class="btn primary" data-act="start">В бой</button>
+        </section>
+      </div>
+      <p class="foot">Ходы и ИИ — порт C#-симуляции Harfagri.Combat. Знамения в прототип не входят.</p>`;
+  }
+
+  // ───────────────── Бой ─────────────────
+  function startBattle() {
+    const cfg = D.defaultConfig();
+    cfg.PiecesPerPlayer = setup.mode === 'skirm' ? 8 : 0;
+    cfg.Storm = setup.storm;
+    const seed = BigInt(Math.floor(Math.random() * 2 ** 31)) * 65536n + BigInt(Math.floor(Math.random() * 65536));
+    const dice = new D.Pcg32(seed);
+    const roll = () => [1 + dice.nextInt(4), 1 + dice.nextInt(4)];
+    const rng = D.fastRng(Number(seed % 4294967296n));
+    let agent = new AI.HeuristicAgent(rng);
+    if (setup.ai > 0) agent = new AI.NoisyAgent(agent, rng, setup.ai);
+    const N = D.pieces(cfg);
+    const tbl = AI.tableFromPercent(window.DaldosTables[N === 8 ? 8 : 16]);
+    // Кто ходит первым: оба бросают, у кого больше сумма; при равенстве заново.
+    let ra, rb, rolls = [];
+    do { ra = roll(); rb = roll(); rolls.push(`${face(ra[0])}+${face(ra[1])} против ${face(rb[0])}+${face(rb[1])}`); } while (ra[0] + ra[1] === rb[0] + rb[1]);
+    const first = ra[0] + ra[1] > rb[0] + rb[1] ? 0 : 1;
+    const s = D.BattleState.initial(cfg, first, squadOf(setup.a), squadOf(setup.b));
+    G = {
+      cfg, rules: new D.DaldosRules(cfg), s, dice, roll, rollDie: () => 1 + dice.nextInt(4), agent, tbl, N, seed: seed.toString(36),
+      setupSnap: clone(setup), p0: forecast(setup), phase: 'roll', d: null, moves: null, stage: 0, first: null, preview: null,
+      rerolled: false, sel: -1, pending: null, last: null, log: [], over: null, confirmSurrender: false, aiNote: '',
+      T: { throws: 0, minA: 1, maxA: 0, firstA95: -1, leadSign: 0, leadChanges: 0, kills: new Array(N).fill(0), haraldWounded: false, haraldBack: false,
+        enemyHaraldDead: false, double: false, dalDalKill: false, shieldHeld: false, waveKill: false },
+    };
+    addLog('sys', `Жребий: ${rolls.join(', затем ')}. Первым ходит ${first === 0 ? 'твой отряд' : 'враг'}.`);
+    beginTurn();
+  }
+
+  function addLog(cls, html) { G.log.push({ cls, html }); }
+
+  function beginTurn() {
+    const w = G.rules.winner(G.s);
+    if (w !== null) return finish({ winner: w });
+    if (G.T.throws >= G.cfg.MaxThrows) return finish({ winner: null });
+    G.sel = -1; G.pending = null; G.stage = 0; G.first = null; G.preview = null; G.d = null; G.moves = null; G.rerolled = false; G.confirmSurrender = false;
+    if (G.s.toMove === 1) { G.phase = 'ai'; render(); setTimeout(aiTurn, 450); }
+    else { G.phase = 'roll'; render(); }
+  }
+
+  function afterRoll() {
+    G.moves = G.rules.generateMoves(G.s, G.d[0], G.d[1]);
+    G.stage = 0; G.first = null; G.preview = null; G.sel = -1; G.pending = null;
+    G.phase = 'choose';
+    render();
+  }
+
+  function playerRoll() { if (G.phase !== 'roll') return; G.d = G.roll(); G.last = null; afterRoll(); }
+
+  function playerReroll(which) {
+    const s = G.s;
+    if (G.phase !== 'choose' || G.stage !== 0 || G.rerolled || s.luck[0] < 1) return;
+    const before = G.d.slice();
+    if (which === 'first') G.d[0] = G.rollDie(); else if (which === 'second') G.d[1] = G.rollDie(); else G.d = G.roll();
+    s.luck[0] -= 1; G.rerolled = true;
+    addLog('a', `Ты тратишь удачу: ${face(before[0])}+${face(before[1])} → <b>${face(G.d[0])}+${face(G.d[1])}</b>.`);
+    afterRoll();
+  }
+
+  // Варианты для текущей части хода: {piece, die, target, isSum, val, cell, label}.
+  function options() {
+    const base = G.stage === 0 ? G.s : G.preview, out = [], seen = new Set();
+    for (const m of G.moves) {
+      let o = null;
+      if (G.stage === 0) {
+        if (m.k === 'pass') continue;
+        o = m.k === 'sum' ? { piece: m.p1, die: 0, target: -1, isSum: true, val: m.s1 + m.s2 } : { piece: m.p1, die: m.s1, target: m.t1 };
+      } else {
+        if (m.k !== 'two' || m.p1 !== G.first.piece || m.s1 !== G.first.die || m.t1 !== G.first.target) continue;
+        o = { piece: m.p2, die: m.s2, target: m.t2 };
+      }
+      const key = `${o.piece}|${o.die}|${o.target}|${o.isSum ? 1 : 0}`;
+      if (seen.has(key)) continue; seen.add(key);
+      if (o.target >= 0) { o.cell = o.target; o.label = '⤴' + o.die; }
+      else {
+        const steps = (o.isSum ? o.val : o.die) + G.rules.stats(base, 0, o.piece).StepBonus;
+        o.cell = base.track.cellOf(0, base.track.advance(base.position(0, o.piece), steps));
+        o.label = o.isSum ? 'Σ' + o.val : (base.isDalled(0, o.piece) ? '+' + o.die : 'дал');
+      }
+      out.push(o);
+    }
+    return out;
+  }
+
+  function choosePart(o) {
+    G.pending = null;
+    if (G.stage === 0) {
+      if (o.isSum) return commit(G.moves.find((m) => m.k === 'sum' && m.p1 === o.piece));
+      const single = G.moves.find((m) => m.k === 'single' && m.p1 === o.piece && m.s1 === o.die && m.t1 === o.target);
+      if (single) return commit(single);
+      G.first = o; G.stage = 1; G.sel = -1;
+      G.preview = G.s.clone();
+      G.rules.apply(G.preview, D.Move.single(o.piece, o.die, o.target));
+      const next = options();
+      if (next.length === 0) { G.stage = 0; G.first = null; G.preview = null; }
+      render();
+      return;
+    }
+    const m = G.moves.find((x) => x.k === 'two' && x.p1 === G.first.piece && x.s1 === G.first.die && x.t1 === G.first.target && x.p2 === o.piece && x.s2 === o.die && x.t2 === o.target);
+    commit(m);
+  }
+
+  function describe(side, move, events, before) {
+    if (move.k === 'pass') return 'бросок пропадает';
+    const parts = [];
+    const nm = (p, i) => pieceName(p, before.kindOf(p, i));
+    const bits = (piece) => events.filter((e) => (e.t === 'kill' || e.t === 'wound') && e.by === piece && e.p === side)
+      .map((e) => e.t === 'kill' ? `сразил: ${nm(e.vo, e.victim)}` : `ранил: ${nm(e.vo, e.victim)}`);
+    const part = (piece, die, target, sumVal) => {
+      const n = nm(side, piece);
+      if (target >= 0) return `${n} стреляет (${die})${bits(piece).length ? ' и ' + bits(piece).join(', ') : ''}`;
+      const act = !before.isDalled(side, piece) ? ' встаёт в бой и' : '';
+      const len = (sumVal || die) + G.rules.stats(before, side, piece).StepBonus;
+      const b = bits(piece);
+      return `${n}${act} идёт на ${len}${b.length ? ', ' + b.join(', ') : ''}`;
+    };
+    if (move.k === 'single') parts.push(part(move.p1, move.s1, move.t1));
+    if (move.k === 'two') { parts.push(part(move.p1, move.s1, move.t1)); if (move.p2 !== move.p1) parts.push(part(move.p2, move.s2, move.t2)); }
+    if (move.k === 'sum') parts.push(part(move.p1, move.s1, -1, move.s1 + move.s2) + ' (сумма)');
+    return parts.join('; ');
+  }
+
+  function commit(move) {
+    const s = G.s, p = s.toMove, before = s.clone(), events = [];
+    const [d1, d2] = G.d;
+    G.rules.apply(s, move, events);
+    const env = G.rules.applyEnvironment(s, d1, d2, events);
+    // Подсветка последнего хода.
+    const last = { from: new Set(), to: new Set(), hit: new Set() };
+    for (const e of events) {
+      if (e.t === 'move') { last.from.add(e.from); last.to.add(e.to); }
+      if (e.t === 'kill' || e.t === 'wave-kill') last.hit.add(e.cell);
+      if (e.t === 'wound' || e.t === 'wave-wound') last.hit.add(e.cell);
+    }
+    G.last = last;
+    const who = p === 0 ? 'Ты' : 'Враг';
+    addLog(p === 0 ? 'a' : 'b', `<b>${who}</b> ${face(d1)}+${face(d2)}: ${esc(describe(p, move, events, before))}.`);
+    const waves = events.filter((e) => e.t.startsWith('wave'));
+    if (waves.length) {
+      const lost = events.filter((e) => e.t === 'wave-kill' || e.t === 'wave-wound').map((e) => `${e.vo === 0 ? 'твой' : 'вражеский'} ${pieceName(e.vo, before.kindOf(e.vo, e.victim)).toLowerCase()}${e.t === 'wave-wound' ? ' (отброшен домой)' : ''}`);
+      addLog('sys', `Волна! Средний ряд сносит к корме${lost.length ? '; за бортом: ' + lost.join(', ') : ''}.`);
+    }
+    trackSaga(p, events, before, d1, d2);
+    if (G.rules.winner(s) !== null) return beginTurn();
+    if (G.rules.grantsExtraThrow(d1, d2)) addLog('sys', 'Дал + дал: ещё один бросок.');
+    else s.toMove = 1 - p;
+    beginTurn();
+  }
+
+  function trackSaga(p, events, before, d1, d2) {
+    const T = G.T, s = G.s;
+    T.throws++;
+    if (p === 0) {
+      let hits = 0;
+      for (const e of events) {
+        if ((e.t === 'kill' || e.t === 'wound') && e.p === 0) {
+          hits++; T.kills[e.by]++;
+          if (before.kindOf(0, e.by) === K.Harald && T.haraldWounded) T.haraldBack = true;
+        }
+        if (e.t === 'wave-kill' || e.t === 'wave-wound') { if (e.vo === 1) T.waveKill = true; }
+      }
+      if (hits >= 2) T.double = true;
+      if (hits >= 1 && d1 === 1 && d2 === 1) T.dalDalKill = true;
+    }
+    for (const e of events) {
+      if (!('vo' in e)) continue;
+      const kind = before.kindOf(e.vo, e.victim);
+      if (e.vo === 0 && kind === K.Harald) T.haraldWounded = true;
+      if (e.vo === 0 && kind === K.Shieldbearer && (e.t === 'wound' || e.t === 'wave-wound')) T.shieldHeld = true;
+      if (e.vo === 1 && kind === K.Harald && (e.t === 'kill' || e.t === 'wave-kill')) T.enemyHaraldDead = true;
+      if (p === 1 && e.vo === 1 && e.t.startsWith('wave')) T.waveKill = true;
+    }
+    const est = G.tbl.estimate(s.alive[0], s.alive[1]);
+    T.minA = Math.min(T.minA, est); T.maxA = Math.max(T.maxA, est);
+    if (est >= 0.95 && T.firstA95 < 0) T.firstA95 = T.throws;
+    const sg = Math.sign(s.alive[0] - s.alive[1]);
+    if (sg !== 0) { if (T.leadSign !== 0 && sg !== T.leadSign) T.leadChanges++; T.leadSign = sg; }
+  }
+
+  // ───────────────── ИИ ─────────────────
+  function aiTurn() {
+    if (!G || G.phase !== 'ai') return;
+    const s = G.s;
+    if (G.tbl.estimate(s.alive[1], s.alive[0]) < 0.05) {
+      addLog('sys', `Враг сдаётся: по числу фишек (${s.alive[1]} против ${s.alive[0]}) у него меньше 5 % шансов.`);
+      return finish({ winner: 0, surrendered: 1 });
+    }
+    G.d = G.roll(); G.last = null; G.aiNote = ''; render();
+    setTimeout(() => {
+      if (!G || G.phase !== 'ai') return;
+      if (s.luck[1] >= 1) {
+        const c = G.agent.chooseReroll(s, G.d[0], G.d[1], G.rules);
+        if (c !== 'none') {
+          const before = G.d.slice();
+          if (c === 'first') G.d[0] = G.rollDie(); else if (c === 'second') G.d[1] = G.rollDie(); else G.d = G.roll();
+          s.luck[1] -= 1;
+          addLog('b', `Враг тратит удачу: ${face(before[0])}+${face(before[1])} → <b>${face(G.d[0])}+${face(G.d[1])}</b>.`);
+          G.aiNote = 'Враг перебросил кубы'; render();
+        }
+      }
+      setTimeout(() => {
+        if (!G || G.phase !== 'ai') return;
+        const moves = G.rules.generateMoves(s, G.d[0], G.d[1]);
+        const k = moves.length > 1 ? G.agent.chooseMove(s, G.d[0], G.d[1], moves, G.rules) : 0;
+        commit(moves[k]);
+      }, G.aiNote ? 700 : 450);
+    }, 650);
+  }
+
+  // ───────────────── Итог и сага ─────────────────
+  function sagaFor(res) {
+    const T = G.T, s = G.s, p = G.p0;
+    const C = Math.max(0, Math.min(10, (0.9 - p) * 12.5));
+    const max = Math.max(...T.kills), sum = T.kills.reduce((a, b) => a + b, 0);
+    const hero = max >= 4 && max * 10 >= 4 * sum;
+    const tail = T.firstA95 > 0 && (T.throws - T.firstA95) > 0.3 * T.throws;
+    const G_ = (e) => e >= 20 ? 30 : e >= 12 ? Math.min(20, 10 + (e - 12)) : 3 + Math.min(C, 10) / 5;
+    const everyday = [];
+    if (T.double) everyday.push('двойной удар за один бросок');
+    if (T.dalDalKill) everyday.push('взятие на дал + дал');
+    if (T.enemyHaraldDead) everyday.push('пал вражеский конунг');
+    if (T.shieldHeld) everyday.push('щитоносец принял удар');
+    if (T.waveKill) everyday.push('волна смыла врага');
+    if (max >= 3) everyday.push(`одна фишка взяла ${max}`);
+    const ev = [
+      { label: 'Камбэк: шанс падал ниже 10 %', w: 8, on: T.minA < 0.10 },
+      { label: 'Камбэк: шанс падал ниже 20 %', w: 5, on: T.minA >= 0.10 && T.minA < 0.20 },
+      { label: 'Победа с последними двумя фишками', w: 5, on: s.alive[0] <= 2 },
+      { label: 'Лидер менялся 4+ раза', w: 4, on: T.leadChanges >= 4 },
+      { label: 'Харальд ранен, вернулся и взял', w: 3, on: T.haraldBack },
+      { label: 'Одна фишка взяла 40 %+ всех взятий (от 4)', w: 3, on: hero },
+    ];
+    const out = { C, p, ev, everyday, tail, E: null, level: '', glory: 0, note: '' };
+    const top = (list) => list.filter((x) => x.on).sort((a, b) => b.w - a.w).slice(0, 3);
+    if (res.surrendered === 0) {
+      const chance = G.tbl.estimate(s.alive[0], s.alive[1]);
+      out.ev = [];
+      if (chance >= 0.10) { out.level = 'Чёрная сага'; out.black = true; out.glory = -10; out.note = `Ты сдался при шансе ${pct(chance)} (порог 10 %): позорная сдача.`; }
+      else { out.level = 'Саги нет'; out.glory = 0; out.note = `Сдача при шансе ${pct(chance)}: меньше 10 %, позора нет.`; }
+      return out;
+    }
+    if (res.winner === 0) {
+      const t = top(ev);
+      out.top = t;
+      out.E = C + t.reduce((a, x) => a + x.w, 0) - (tail ? 3 : 0);
+      out.level = out.E >= 20 ? 'Великая сага' : out.E >= 12 ? 'Хорошая сага' : 'Обычная сага';
+      out.glory = Math.round(G_(out.E) * 10) / 10;
+      return out;
+    }
+    // Поражение
+    out.ev = ev.filter((x) => !x.label.startsWith('Камбэк') && !x.label.startsWith('Победа'));
+    if (p >= 0.65) { out.level = 'Чёрная сага'; out.black = true; out.glory = -10; out.note = `Поражение при шансе ${pct(p)} до боя (от 65 %): позор.`; return out; }
+    if (p <= 0.35 && s.alive[1] <= 3 && T.enemyHaraldDead) {
+      const list = out.ev.concat([{ label: 'Героическое поражение: у врага ≤3 фишек и пал его конунг', w: 5, on: true }]);
+      out.ev = list; const t = top(list); out.top = t;
+      out.E = C + t.reduce((a, x) => a + x.w, 0);
+      out.level = 'Героическое поражение'; out.glory = Math.round(Math.min(10, 0.5 * G_(out.E)) * 10) / 10;
+      return out;
+    }
+    out.level = 'Саги нет'; out.glory = 0;
+    out.note = p <= 0.35 ? 'Для героического поражения нужно: у врага осталось ≤3 фишек и пал его конунг.' : 'Обычное поражение: скальд промолчит.';
+    return out;
+  }
+
+  function finish(res) {
+    G.phase = 'over'; G.over = res; G.saga = sagaFor(res);
+    if (res.winner === 0 || res.winner === 1) {
+      const tally = store.get('harfagri-tally', {}); const k = G.setupSnap.ai;
+      tally[k] = tally[k] || { w: 0, l: 0 }; if (res.winner === 0) tally[k].w++; else tally[k].l++;
+      store.set('harfagri-tally', tally);
+    }
+    const msg = res.winner === 0 ? (res.surrendered === 1 ? 'Победа: враг сдался.' : 'Победа!') : res.winner === 1 ? (res.surrendered === 0 ? 'Ты сдался.' : 'Поражение.') : 'Ничья по лимиту бросков.';
+    addLog('sys', msg);
+    render();
+  }
+
+  // ───────────────── Отрисовка боя ─────────────────
+  function cellHtml(st, cell, opts, flow) {
+    const o = st.occupant(cell);
+    const dests = opts ? opts.filter((x) => x.cell === cell) : [];
+    const cls = ['cell', flow];
+    if (dests.length) cls.push('dest'); if (dests.some((x) => x.target >= 0)) cls.push('shot');
+    const L = G.last;
+    if (L && L.from.has(cell) && !o) cls.push('from');
+    if (L && L.to.has(cell)) cls.push('to');
+    if (L && L.hit.has(cell) && !(L.to.has(cell))) cls.push('hit');
+    let inner = '';
+    if (o) {
+      const [p, i] = o, kind = st.kindOf(p, i), dalled = st.isDalled(p, i), lives = st.livesOf(p, i);
+      const pc = ['piece', p === 0 ? 'a' : 'b'];
+      if (!dalled) pc.push('lying');
+      const can = p === 0 && G.phase === 'choose' && !G.pending && G.curOpts && G.curOpts.some((x) => x.piece === i);
+      if (can) pc.push('can');
+      if (p === 0 && G.sel === i) pc.push('sel');
+      const title = `${pieceName(p, kind)}${dalled ? '' : ', не в бою'}${lives > 1 ? ', держит удар' : ''}`;
+      inner = `<div class="${pc.join(' ')}" ${p === 0 ? `data-act="piece" data-i="${i}"` : ''} title="${title}" role="${p === 0 ? 'button' : 'img'}" aria-label="${title}">${glyph(p, kind)}${lives > 1 ? '<span class="pip"></span>' : ''}</div>`;
+    }
+    const badge = dests.length ? `<span class="badge">${dests.map((x) => x.label).join('/')}</span>` : '';
+    return `<div class="${cls.join(' ')}" data-cell="${cell}" ${dests.length ? 'data-act="cell" role="button"' : ''}>${inner}${badge}</div>`;
+  }
+
+  function boardHtml() {
+    const st = G.stage === 1 && G.preview ? G.preview : G.s, tr = st.track, L = tr.L;
+    let opts = null;
+    G.curOpts = (G.phase === 'choose') ? options() : null;
+    if (G.curOpts && G.sel >= 0) opts = G.curOpts.filter((x) => x.piece === G.sel);
+    if (G.pending) opts = G.pending;
+    let rowB = '<div></div>', mid = '', rowA = '<div></div>';
+    for (let x = L - 1; x >= 0; x--) rowB += cellHtml(st, tr.rowB(x), opts, 'flowR');
+    for (let x = L; x >= 0; x--) mid += cellHtml(st, tr.mid(x), opts, 'flowL');
+    for (let x = L - 1; x >= 0; x--) rowA += cellHtml(st, tr.rowA(x), opts, 'flowR');
+    return `<div class="shipwrap"><div class="ship"><div class="rail">${'<i></i>'.repeat(14)}</div><span class="prow">нос</span><span class="stern">корма</span>
+      <div class="grid" style="grid-template-columns: repeat(${L + 1}, var(--cell))">${rowB}${mid}${rowA}</div></div></div>`;
+  }
+
+  function diceHtml() {
+    if (!G.d) return `<div class="dice"><div class="die empty">·</div><div class="die empty">·</div></div>`;
+    const foe = G.s.toMove === 1 ? ' foe' : '';
+    let used = -1;
+    if (G.stage === 1 && G.first) used = G.d[0] === G.first.die ? 0 : 1;
+    return `<div class="dice">${G.d.map((v, k) => `<div class="die${v === 1 ? ' dal' : ''}${k === used ? ' used' : ''}${foe}" aria-label="куб ${face(v)}">${face(v)}</div>`).join('')}</div>`;
+  }
+
+  function controlsHtml() {
+    const s = G.s;
+    let main = '', sub = '', actions = '';
+    if (G.phase === 'roll') {
+      main = 'Твой бросок'; sub = 'Брось два длинных куба: грани дал, 2, 3, 4.';
+      actions = `<button class="btn primary" data-act="roll" autofocus>Бросить</button>`;
+    } else if (G.phase === 'ai') {
+      main = 'Ходит враг'; sub = G.aiNote || (G.d ? 'Враг думает над ходом…' : 'Враг бросает…');
+    } else if (G.phase === 'choose') {
+      const pass = G.moves.length === 1 && G.moves[0].k === 'pass';
+      if (pass) { main = 'Ни один куб не идёт'; sub = 'Бросок пропадает. Можно потратить удачу на переброс.'; actions = `<button class="btn" data-act="pass">Пропустить</button>`; }
+      else if (G.pending) {
+        main = 'Каким кубом?'; sub = 'В эту лунку можно попасть по-разному.';
+        actions = G.pending.map((o, k) => `<button class="btn gold" data-act="pend" data-k="${k}">${o.target >= 0 ? 'выстрел кубом ' + o.die : o.isSum ? 'сумма ' + o.val : 'куб ' + face(o.die)}</button>`).join('') + `<button class="btn ghost" data-act="unpend">Отмена</button>`;
+      } else if (G.stage === 0) {
+        const kinds = new Set(G.moves.map((m) => m.k));
+        main = G.sel >= 0 ? 'Выбери лунку' : 'Выбери фишку';
+        sub = kinds.has('two') || kinds.has('sum') ? 'Нужно потратить оба куба: на две разные фишки или оба на одну (сумма).' : 'Идёт только один куб.';
+      } else {
+        main = 'Второй куб'; sub = `Первый куб (${face(G.first.die)}) уже потрачен. Теперь — другая фишка.`;
+        actions = `<button class="btn ghost" data-act="undo">Отменить первый</button>`;
+      }
+    } else if (G.phase === 'over') { main = 'Бой окончен'; }
+    let luck = '';
+    const gems = (n) => `<span class="gems">${[0, 1, 2, 3].map((k) => `<i class="gem${k < n ? '' : ' off'}"></i>`).join('')}</span>`;
+    const canReroll = G.phase === 'choose' && G.stage === 0 && !G.pending && !G.rerolled && s.luck[0] > 0;
+    luck = `<div class="luck"><span>Удача: ${gems(s.luck[0])}</span>
+      ${canReroll ? `<span class="choice"><button class="btn gold small" data-act="reroll" data-v="first">Перебросить ${face(G.d[0])}</button><button class="btn gold small" data-act="reroll" data-v="second">Перебросить ${face(G.d[1])}</button><button class="btn gold small" data-act="reroll" data-v="both">Перебросить оба</button></span>` : `<span class="sub" style="color:var(--ink-soft);font-size:14px">${G.rerolled ? 'В этот бросок удача уже потрачена.' : s.luck[0] > 0 ? 'Переброс — после броска, до хода.' : 'Удачи нет.'}</span>`}
+      <span style="margin-left:auto;color:var(--ink-soft);font-size:14px">У врага: ${gems(s.luck[1])}</span></div>`;
+    return `<section class="card controls">${diceHtml()}<div class="prompt"><div class="main">${main}</div><div class="sub">${sub}</div></div><div class="actions">${actions}</div>${luck}</section>`;
+  }
+
+  function overHtml() {
+    const sg = G.saga, res = G.over, s = G.s;
+    const title = res.winner === 0 ? (res.surrendered === 1 ? 'Победа: враг сдался' : 'Победа') : res.winner === 1 ? (res.surrendered === 0 ? 'Ты сдался' : 'Поражение') : 'Ничья';
+    const rows = sg.ev.length ? sg.ev.map((x) => `<tr class="${x.on ? '' : 'off'}"><td>${x.label}</td><td>${x.on ? '+' + x.w : '—'}</td></tr>`).join('') : '';
+    const calc = sg.E === null ? '' : `<tr><td>Контекст: шанс до боя ${pct(sg.p)} → C = (0.9 − p) × 12.5</td><td>${sg.C.toFixed(1)}</td></tr>${rows}
+      ${sg.tail ? '<tr><td>Затянутый хвост: после шанса 95 % прошло больше 30 % бросков</td><td>−3</td></tr>' : ''}
+      <tr><td><b>Эпичность E</b> = C + три самых весомых события</td><td>${sg.E.toFixed(1)}</td></tr>`;
+    return `<section class="card over">
+      <h2>${title}</h2>
+      <div class="sum"><span>Бросков: <b>${G.T.throws}</b></span><span>Осталось фишек: твоих <b>${s.alive[0]}</b>, врага <b>${s.alive[1]}</b></span><span>Худший шанс по ходу боя: <b>${pct(G.T.minA)}</b></span><span>Смен лидера: <b>${G.T.leadChanges}</b></span></div>
+      <div class="saga-verdict"><span class="lvl${sg.black ? ' black' : ''}">${sg.level}</span><span>Слава: <b>${sg.glory > 0 ? '+' : ''}${sg.glory}</b></span></div>
+      ${sg.note ? `<p style="margin:0">${sg.note}</p>` : ''}
+      ${calc ? `<table class="saga-table"><tbody>${calc}</tbody></table>` : ''}
+      ${sg.everyday.length ? `<p style="margin:0;color:var(--ink-soft)">Строки для висы (без веса): ${sg.everyday.join(', ')}.</p>` : ''}
+      <p style="margin:0;color:var(--ink-soft);font-size:14px">Сага считается по решению от 29.11: хорошая от E ≥ 12, великая от E ≥ 20. Повод, место и имя врага в прототипе не учитываются (добавка до +6).</p>
+      <div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="again">Реванш</button><button class="btn ghost" data-act="setup">К подготовке</button><button class="btn ghost" data-act="copylog">Скопировать журнал</button></div>
+    </section>`;
+  }
+
+  function render() {
+    if (!G) return renderSetup();
+    const s = G.s, est = G.tbl.estimate(s.alive[0], s.alive[1]);
+    const lvl = AI_LEVELS.find((l) => l.noise === G.setupSnap.ai);
+    const turnTxt = G.phase === 'over' ? 'Бой окончен' : s.toMove === 0 ? 'Твой ход' : 'Ход врага';
+    const surrender = G.phase !== 'over' ? (G.confirmSurrender
+      ? `<span>${est >= 0.10 ? `Шанс ${pct(est)}: сдача будет позорной (чёрная сага).` : `Шанс ${pct(est)}: позора не будет.`}</span><button class="btn small primary" data-act="surrender-yes">Сдаться</button><button class="btn small ghost" data-act="surrender-no">Нет</button>`
+      : `<button class="btn small ghost" data-act="surrender">Сдаться</button>`) : '';
+    const T = G.T;
+    app.innerHTML = `
+      <header class="topbar">
+        <div class="card title"><h1>Бой на Далдосе</h1></div>
+        <div class="card meta">${G.setupSnap.mode === 'skirm' ? 'Стычка' : 'Полный бой'} · враг: ${lvl ? lvl.label.toLowerCase() : ''} ${G.cfg.Storm ? '· <span class="pill storm">Шторм</span>' : ''} · сид <code>${G.seed}</code></div>
+      </header>
+      <div class="battle">
+        <div class="boardcol">
+          <section class="card status">
+            <span class="turn${s.toMove === 1 && G.phase !== 'over' ? ' foe' : ''}">${turnTxt}</span>
+            <span class="count"><span>Твоих <b>${s.alive[0]}</b> · врага <b>${s.alive[1]}</b></span>
+              <span title="Шанс победы по числу фишек (таблица из 20 000 партий ботов)">шанс <b>${pct(est)}</b> <span class="meter"><i style="width:${Math.round(est * 100)}%"></i></span></span></span>
+            <span class="count">${surrender}</span>
+          </section>
+          ${boardHtml()}
+          ${G.phase === 'over' ? overHtml() : controlsHtml()}
+        </div>
+        <aside class="side">
+          <section class="card"><h3>Журнал</h3><div class="log" id="log">${G.log.map((l) => `<p class="${l.cls}">${l.html}</p>`).join('')}</div></section>
+          <section class="card"><h3>Фишки</h3><div class="legend">
+            <span class="piece a">Х</span><span>Харальд: две жизни</span>
+            <span class="piece a">Б</span><span>Берсерк: +1 лунка</span>
+            <span class="piece a">Щ</span><span>Щитоносец: охраняет соседей</span>
+            <span class="piece a">Л</span><span>Лучник: стреляет с 3–4${G.cfg.Storm ? ' (в шторм с 4)' : ''}</span>
+            <span class="piece a">В</span><span>Ветеран</span>
+            <span class="piece a lying"></span><span>Лежит: не в бою, ждёт дала</span>
+            <span class="piece b">К</span><span>Вражеский конунг</span>
+          </div></section>
+          <section class="card"><details class="rules"><summary>Правила коротко</summary><ul>
+            <li>Путь: свой ряд к корме → средний ряд к носу → ряд врага к корме → снова средний, по кругу.</li>
+            <li>Лежащая фишка встаёт в бой только с дала (1) и сразу делает шаг.</li>
+            <li>Кубы тратятся на две разные фишки или оба на одну (ход на сумму). Если можно потратить оба, нужно оба.</li>
+            <li>Свои фишки не перепрыгнуть. Чужие можно, без взятия. Взятие — закончить ход на чужой фишке.</li>
+            <li>Дал + дал даёт ещё бросок. Проигрывает тот, у кого первым осталась одна фишка.</li>
+            <li>Удача: перед ходом перебросить один куб или оба, не больше раза за бросок.</li>
+            ${G.cfg.Storm ? '<li>Шторм: суммы нет; после 2+2, 3+3, 4+4 средний ряд сносит на лунку к корме, у кормы смывает за борт.</li>' : ''}
+          </ul></details></section>
+          <section class="card saga-live">Сага копится: худший шанс ${pct(T.minA)}, смен лидера ${T.leadChanges}${T.haraldBack ? ', Харальд вернулся в бой' : ''}.</section>
+        </aside>
+      </div>`;
+    const log = document.getElementById('log'); if (log) log.scrollTop = log.scrollHeight;
+  }
+
+  // ───────────────── События ─────────────────
+  app.addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-act]'); if (!el) return;
+    const act = el.dataset.act;
+    if (!G) {
+      if (act === 'step') { const sd = setup[el.dataset.side]; sd[el.dataset.field] += +el.dataset.d; if (el.dataset.field === 'size') clampSide(sd, setup.mode); return renderSetup(); }
+      if (act === 'mode') {
+        setup.mode = el.dataset.v; const n = fullN(setup.mode);
+        for (const k of ['a', 'b']) { if (setup.mode === 'skirm') setup[k].size = Math.min(setup[k].size, n); else if (setup[k].size === 8) setup[k].size = 16; }
+        return renderSetup();
+      }
+      if (act === 'storm') { setup.storm = el.dataset.v === '1'; return renderSetup(); }
+      if (act === 'ai') { setup.ai = +el.dataset.v; return renderSetup(); }
+      if (act === 'preset') { const pr = PRESETS[el.dataset.v]; setup.mode = pr.mode; setup.a = clone(pr.a); setup.b = clone(pr.b); return renderSetup(); }
+      if (act === 'start') return startBattle();
+      return;
+    }
+    if (act === 'roll') return playerRoll();
+    if (act === 'reroll') return playerReroll(el.dataset.v);
+    if (act === 'pass') return commit(G.moves[0]);
+    if (act === 'piece' && G.phase === 'choose' && !G.pending) {
+      const i = +el.dataset.i;
+      if (G.curOpts && G.curOpts.some((x) => x.piece === i)) { G.sel = G.sel === i ? -1 : i; render(); return; }
+    }
+    if (act === 'cell' && G.phase === 'choose') {
+      const cell = +el.dataset.cell;
+      // Клик по своей фишке в подсвеченной лунке — это выбор фишки, а не хода (свою лунку занять нельзя).
+      const list = (G.pending || G.curOpts.filter((x) => x.piece === G.sel)).filter((x) => x.cell === cell);
+      if (list.length === 1) return choosePart(list[0]);
+      if (list.length > 1) { G.pending = list; render(); }
+      return;
+    }
+    if (act === 'pend') return choosePart(G.pending[+el.dataset.k]);
+    if (act === 'unpend') { G.pending = null; render(); return; }
+    if (act === 'undo') { G.stage = 0; G.first = null; G.preview = null; G.sel = -1; render(); return; }
+    if (act === 'surrender') { G.confirmSurrender = true; render(); return; }
+    if (act === 'surrender-no') { G.confirmSurrender = false; render(); return; }
+    if (act === 'surrender-yes') { addLog('sys', 'Ты сдаёшься.'); return finish({ winner: 1, surrendered: 0 }); }
+    if (act === 'again') { setup = clone(G.setupSnap); return startBattle(); }
+    if (act === 'setup') { setup = clone(G.setupSnap); G = null; return renderSetup(); }
+    if (act === 'copylog') {
+      const text = `Харфагри, прототип боя. Сид ${G.seed}. ${G.setupSnap.mode}, шторм ${G.cfg.Storm ? 'да' : 'нет'}, ИИ шум ${G.setupSnap.ai}%.\n` +
+        G.log.map((l) => l.html.replace(/<[^>]+>/g, '')).join('\n') + `\nИтог: ${G.saga.level}, слава ${G.saga.glory}.`;
+      const done = () => { el.textContent = 'Скопировано'; };
+      try { navigator.clipboard.writeText(text).then(done, () => { el.textContent = 'Не вышло'; }); } catch (e) { el.textContent = 'Не вышло'; }
+    }
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (!G || ev.target.closest('input, textarea, button')) return;
+    if ((ev.key === ' ' || ev.key === 'Enter') && G.phase === 'roll') { ev.preventDefault(); playerRoll(); }
+    if (ev.key === 'Escape' && G.phase === 'choose') { if (G.pending) G.pending = null; else if (G.sel >= 0) G.sel = -1; else if (G.stage === 1) { G.stage = 0; G.first = null; G.preview = null; } render(); }
+  });
+
+  renderSetup();
+})();
+</script>
