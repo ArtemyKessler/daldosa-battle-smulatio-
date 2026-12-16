@@ -21,7 +21,7 @@ const rules = (tw) => { const c = D.defaultConfig(); if (tw) tw(c); return new D
   ok(r.canMove(s, 0, 0, 1, false) && !r.canMove(s, 0, 0, 2, false) && !r.canMove(s, 0, 0, 3, false), 'T04'); }
 { const r = rules(), s = D.BattleState.empty(r.cfg); s.place(0, 0, Mid(0), true); s.place(1, 0, Mid(1), true); s.place(1, 1, Home(15), false);
   const o = r.apply(s, D.Move.single(0, 2, -1)); ok(o.captures === 0 && s.isAlive(1, 0) && s.cellOfPiece(0, 0) === s.track.mid(2), 'T05'); }
-{ const r = rules(), s = D.BattleState.empty(r.cfg); s.place(0, 0, Mid(0), true); s.place(1, 0, Mid(1), true); s.place(1, 1, Mid(4), true);
+{ const r = rules((c) => { c.CaptureOnIntermediate = false; }), s = D.BattleState.empty(r.cfg); s.place(0, 0, Mid(0), true); s.place(1, 0, Mid(1), true); s.place(1, 1, Mid(4), true);
   const o = r.apply(s, D.Move.sum(0, 1, 3)); ok(o.captures === 1 && !s.isAlive(1, 1) && s.isAlive(1, 0), 'T06'); }
 { const r = rules((c) => { c.CaptureOnIntermediate = true; }), s = D.BattleState.empty(r.cfg); s.place(0, 0, Mid(0), true); s.place(1, 0, Mid(1), true); s.place(1, 1, Mid(4), true); s.place(1, 2, Home(15), false);
   ok(r.generateMoves(s, 1, 3).filter((m) => m.k === 'sum').length === 2, 'T06b'); ok(r.apply(s, D.Move.sum(0, 1, 3)).captures === 2, 'T06b apply'); }
@@ -45,7 +45,7 @@ const rules = (tw) => { const c = D.defaultConfig(); if (tw) tw(c); return new D
 { const r = rules(), s = D.BattleState.empty(r.cfg); s.place(0, 0, Mid(0), true, D.KIND.Berserker); s.place(1, 0, Mid(4), true); s.place(1, 1, Home(15), false);
   ok(r.apply(s, D.Move.single(0, 3, -1)).captures === 1, 'berserker +1'); }
 { const r = rules(), s = D.BattleState.empty(r.cfg); s.place(0, 0, Mid(5), true, D.KIND.Archer); s.place(1, 0, Home(6), false); s.place(1, 1, Home(15), false);
-  ok(r.shotTargets(s, 0, 0, 3).includes(s.track.rowB(6)) && r.shotTargets(s, 0, 0, 2).length === 0, 'archer diagonal / min die');
+  ok(r.shotTargets(s, 0, 0, 1).includes(s.track.rowB(6)), 'archer diagonal / any die (v0.4)');
   const st = rules((c) => { c.Storm = true; }); ok(st.shotTargets(s, 0, 0, 3).length === 0 && st.shotTargets(s, 0, 0, 4).length === 1, 'storm arrows need 4'); }
 { const r = rules((c) => { c.Storm = true; }), s = D.BattleState.empty(r.cfg); s.place(0, 0, Mid(0), true); s.place(0, 1, Mid(5), true); s.place(1, 0, Home(15), false);
   ok(!r.generateMoves(s, 2, 3).some((m) => m.k === 'sum'), 'storm no sum');
@@ -60,6 +60,14 @@ const rules = (tw) => { const c = D.defaultConfig(); if (tw) tw(c); return new D
 
 // PCG32 совпадает с C#: тот же сид даёт те же броски (проверка на известной последовательности невозможна без .NET, поэтому проверяем только диапазон и детерминизм).
 { const a = new D.Pcg32(42n), b = new D.Pcg32(42n); let same = true; for (let i = 0; i < 100; i++) { const x = a.nextInt(4); if (x !== b.nextInt(4) || x < 0 || x > 3) same = false; } ok(same, 'pcg determinism'); }
+
+// v0.4: взятие в промежуточной лунке по умолчанию; неактивная фишка в сумме сначала тратит дал.
+{ const r = rules(), s = D.BattleState.initial(r.cfg); const m = r.generateMoves(s, 1, 3);
+  ok(r.cfg.CaptureOnIntermediate && m.length === 1 && m[0].s1 === 1 && m[0].s2 === 3, 'T06d dal first'); }
+{ const r = rules(), s = D.BattleState.empty(r.cfg); s.place(0, 0, Mid(0), true); s.place(1, 0, Mid(3), true); s.place(1, 1, Mid(5), true); s.place(1, 2, Home(15), false);
+  const m = r.generateMoves(s, 2, 3).filter((x) => x.k === 'sum'); ok(m.length === 2, 'T06e both orders');
+  const a = s.clone(); ok(r.apply(a, D.Move.sum(0, 3, 2)).captures === 2, 'T06e 3 then 2 takes both');
+  const b = s.clone(); ok(r.apply(b, D.Move.sum(0, 2, 3)).captures === 1, 'T06e 2 then 3 takes final only'); }
 
 console.log(fails ? `${fails} FAILED` : 'rule tests OK');
 

@@ -38,7 +38,7 @@ namespace Harfagri.Combat.Core.Rules
             new UnitStats { StartsDalled = true },                 // Veteran
             new UnitStats { StartsDalled = true, StepBonus = 1 },  // Berserker
             new UnitStats { Guards = true, Lives = 2 },            // Shieldbearer
-            new UnitStats { CanShoot = true, ShotMinDie = 3, ShotSpread = true }, // Archer
+            new UnitStats { CanShoot = true, ShotMinDie = 1, ShotSpread = true }, // Archer (v0.4: любой куб)
             new UnitStats { StartsDalled = true, Lives = 2 },      // Harald
         };
     }

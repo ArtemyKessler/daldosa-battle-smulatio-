@@ -114,9 +114,21 @@ namespace Harfagri.Combat.Tests
         }
 
         [Test]
-        public void Archer_ShootsAcrossWithThreeOrFour()
+        public void Archer_V04_ShootsWithAnyDie()
         {
             var rules = Rules();
+            var s = BattleState.Empty(rules.Config);
+            s.Place(Player.A, 0, Mid(5), true, PieceKind.Archer);
+            s.Place(Player.B, 0, Home(5), false);
+            s.Place(Player.B, 1, Home(15), false);
+            Assert.That(rules.ShotTargets(s, Player.A, 0, 1, out _, out _), Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void Archer_ShootsAcrossWithThreeOrFour()
+        {
+            // Проверка порога куба: явно ставим старый порог 3 (v0.3). В v0.4 лучник стреляет с любого куба.
+            var rules = Rules(c => c.Unit(PieceKind.Archer).ShotMinDie = 3);
             var s = BattleState.Empty(rules.Config);
             s.Place(Player.A, 0, Mid(5), true, PieceKind.Archer);
             s.Place(Player.B, 0, Home(5), false);  // ряд B, x=5 — напротив лучника

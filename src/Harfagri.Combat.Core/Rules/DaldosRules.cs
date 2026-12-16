@@ -144,9 +144,14 @@ namespace Harfagri.Combat.Core.Rules
                 {
                     if (CanMove(s, p, i, d1 + d2, roll.HasDal, d1 == 2 || d2 == 2))
                     {
-                        list.Add(TurnMove.Sum(i, d1, d2));
                         // Порядок кубов важен, только если снимаются фишки в промежуточной лунке.
-                        if (Config.CaptureOnIntermediate && d1 != d2) list.Add(TurnMove.Sum(i, d2, d1));
+                        // Неактивная фишка сначала активируется, поэтому первым идёт куб активации
+                        // (дал, у EasyActivation ещё и 2).
+                        bool ordered = Config.CaptureOnIntermediate && !s.IsDalled(p, i);
+                        bool easy = Stats(s, p, i).EasyActivation;
+                        bool Act(int d) => d == 1 || (d == 2 && easy);
+                        if (!ordered || Act(d1)) list.Add(TurnMove.Sum(i, d1, d2));
+                        if (Config.CaptureOnIntermediate && d1 != d2 && (!ordered || Act(d2))) list.Add(TurnMove.Sum(i, d2, d1));
                     }
                 }
             }
