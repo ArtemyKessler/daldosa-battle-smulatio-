@@ -12,9 +12,9 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pct = (x) => Math.round(x * 100) + '%';
 
-  // Очки отряда (docs/luck-v0.md): воин 10, ветеран +8.5, берсерк +12.5, щитоносец +14, лучник +4.5, Харальд +13, удача +14.5.
+  // Очки отряда (docs/luck-v0.md): воин 10, ветеран +8.5, берсерк +12.5, щитоносец +14, лучник +4.5, Харальд +13, удача +17 (v0.4).
   const BONUS = { harald: 13, veteran: 8.5, berserker: 12.5, shieldbearer: 14, archer: 4.5 };
-  const LUCK_PTS = 14.5;
+  const LUCK_PTS = 17;
   const AI_LEVELS = [
     { noise: 0, label: 'Сильный', note: 'бот heuristic без ошибок' },
     { noise: 5, label: 'Опытный', note: '5 % случайных ходов' },

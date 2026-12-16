@@ -1,5 +1,5 @@
 // Harfagri — порт ядра боя (Harfagri.Combat.Core) на JS для играбельного прототипа.
-// Правила: docs/rules-v0.md v0.3, модификаторы docs/modifiers-v0.md v0.2, удача docs/luck-v0.md.
+// Правила: docs/rules-v0.md v0.4, модификаторы docs/modifiers-v0.md v0.2, удача docs/luck-v0.md.
 // Структура повторяет C#: Track, BattleState, DaldosRules. Игрок A = 0, B = 1.
 (function (G) {
   'use strict';
@@ -14,7 +14,7 @@
       u({ StartsDalled: true }),                               // Veteran
       u({ StartsDalled: true, StepBonus: 1 }),                 // Berserker
       u({ Guards: true, Lives: 2 }),                           // Shieldbearer
-      u({ CanShoot: true, ShotMinDie: 3, ShotSpread: true }),  // Archer
+      u({ CanShoot: true, ShotMinDie: 1, ShotSpread: true }),  // Archer (v0.4: любой куб)
       u({ StartsDalled: true, Lives: 2 }),                     // Harald
     ];
   }
@@ -22,7 +22,7 @@
   function defaultConfig() {
     return {
       RowLength: 16, PiecesPerPlayer: 0, DalOnlySternmost: false, ExtraThrowOnDoubleDal: true, AllowSum: true,
-      MustUseBothDice: true, MustUseLargerIfOnlyOne: false, CaptureOnIntermediate: false, LoseAtOnePiece: true,
+      MustUseBothDice: true, MustUseLargerIfOnlyOne: false, CaptureOnIntermediate: true, LoseAtOnePiece: true,
       ReadyPosition: 1, MaxThrows: 500,
       Storm: false, StormShift: 1, StormOverboard: true, StormNoSum: true, StormShotMinDie: 4,
       RerollOneCost: 1, RerollBothCost: 1, MaxRerollsPerThrow: 1,
@@ -245,8 +245,12 @@
         const hasDal = d1 === 1 || d2 === 1, hasTwo = d1 === 2 || d2 === 2;
         for (let i = 0; i < n; i++) {
           if (this.canMove(s, p, i, d1 + d2, hasDal, hasTwo)) {
-            list.push(Move.sum(i, d1, d2));
-            if (cfg.CaptureOnIntermediate && d1 !== d2) list.push(Move.sum(i, d2, d1));
+            // При взятии в промежуточной лунке порядок кубов важен. Неактивная фишка сначала активируется,
+            // поэтому первым идёт куб активации (дал, у EasyActivation ещё и 2).
+            const ord = cfg.CaptureOnIntermediate && !s.isDalled(p, i), ea = this.stats(s, p, i).EasyActivation;
+            const act = (d) => d === 1 || (d === 2 && ea);
+            if (!ord || act(d1)) list.push(Move.sum(i, d1, d2));
+            if (cfg.CaptureOnIntermediate && d1 !== d2 && (!ord || act(d2))) list.push(Move.sum(i, d2, d1));
           }
         }
       }

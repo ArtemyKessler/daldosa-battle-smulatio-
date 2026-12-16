@@ -29,7 +29,7 @@ namespace Harfagri.Combat.Core.Rules
         public bool MustUseLargerIfOnlyOne = false;
 
         /// <summary>При ходе на сумму снимается и чужая фишка в промежуточной лунке (после первого куба).</summary>
-        public bool CaptureOnIntermediate = false;
+        public bool CaptureOnIntermediate = true;
 
         /// <summary>Проигрывает тот, у кого первым осталась одна фишка. Включено решением 23.11.2026.</summary>
         public bool LoseAtOnePiece = true;

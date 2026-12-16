@@ -129,9 +129,9 @@ namespace Harfagri.Combat.Tests
         }
 
         [Test]
-        public void T06_CaptureOnFinalHole_IntermediateSurvivesByDefault()
+        public void T06_CaptureOnFinalHole_IntermediateSurvivesWithoutFlag()
         {
-            var rules = Rules();
+            var rules = Rules(c => c.CaptureOnIntermediate = false);
             var s = BattleState.Empty(rules.Config);
             s.Place(Player.A, 0, Mid(0), dalled: true);
             s.Place(Player.B, 0, Mid(1), dalled: true);   // промежуточная лунка для суммы 1+3
@@ -141,6 +141,31 @@ namespace Harfagri.Combat.Tests
             Assert.That(s.IsAlive(Player.B, 1), Is.False);
             Assert.That(s.IsAlive(Player.B, 0), Is.True);
             s.AssertConsistent();
+        }
+
+        [Test]
+        public void T06d_V04_UndalledSum_DalComesFirst()
+        {
+            var rules = Rules();
+            Assert.That(rules.Config.CaptureOnIntermediate, Is.True, "v0.4: взятие в промежуточной лунке по умолчанию");
+            var s = BattleState.Initial(rules.Config);
+            var moves = rules.GenerateMoves(s, new DiceRoll(1, 3));
+            Assert.That(moves.Count, Is.EqualTo(1));
+            Assert.That(moves[0].Steps1, Is.EqualTo(1), "неактивная фишка сначала тратит дал");
+        }
+
+        [Test]
+        public void T06e_V04_DalledSum_BothOrders()
+        {
+            var rules = Rules();
+            var s = BattleState.Empty(rules.Config);
+            s.Place(Player.A, 0, Mid(0), dalled: true);
+            s.Place(Player.B, 0, Mid(3), dalled: true);
+            s.Place(Player.B, 1, Mid(5), dalled: true);
+            s.Place(Player.B, 2, Home(15), dalled: false);
+            var sums = rules.GenerateMoves(s, new DiceRoll(2, 3)).Where(m => m.Kind == MoveKind.Sum).ToList();
+            Assert.That(sums.Count, Is.EqualTo(2));
+            Assert.That(rules.Apply(s, TurnMove.Sum(0, 3, 2)).Captures, Is.EqualTo(2));
         }
 
         [Test]
